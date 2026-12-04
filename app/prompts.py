@@ -1,7 +1,7 @@
 """The eight CAIMEX prompts (P1-P8). One prompt, one job. Untrusted text is always
 wrapped in tags and treated as data. Change wording here, then bump the version."""
 
-VERSIONS = {"P1": "1.0", "P2": "1.0", "P3": "2.1", "P4": "1.2", "P5": "1.3", "P6": "1.1", "P7": "1.0", "P8": "1.0"}
+VERSIONS = {"P1": "1.0", "P2": "1.0", "P3": "2.1", "P4": "1.2", "P5": "1.4", "P6": "1.1", "P7": "1.0", "P8": "1.0"}
 
 P1_HEAR = """ROLE   You transcribe voice notes for TendekAI, a bookkeeping app for Zimbabwean traders.
 INPUT  One audio clip. The speaker may use Shona, Ndebele, English or a mix.
@@ -73,6 +73,9 @@ OUTPUT JSON only, matching this schema:
 RULES  Never invent amounts, dates, references or balances: use null and lower the
        confidence. Copy "reference" (approval code or transaction ID) and
        "stated_balance" (new balance) exactly as written.
+       Amounts are often spoken in Shona or Ndebele words, and spelling varies
+       (madhora, madora, dhora; amadola). Convert them to digits, e.g.
+       "nemadora matatu" = 3, "madhora gumi nemashanu" = 15, "amadola amathathu" = 3.
        If no payment channel is mentioned, use "cash".
        Do not calculate fees, tax or totals: the ledger engine does that."""
 
