@@ -58,7 +58,8 @@ else
     read -rs KEY </dev/tty
     echo
   fi
-  KEY="$(printf '%s' "$KEY" | tr -d '[:space:]')"
+  # Some web terminals wrap pasted text in invisible markers (ESC[200~ ... ESC[201~); strip them.
+  KEY="$(printf '%s' "$KEY" | sed 's/\x1b\[20[01]~//g; s/\[20[01]~//g' | tr -cd '[:alnum:]_.-')"
   [ -n "$KEY" ] || fail "no CAIMEX key was entered. Run the command again."
   ( umask 077
     cat > "$APP_DIR/.env" <<EOF
