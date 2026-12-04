@@ -35,7 +35,8 @@ The app runs in two modes:
 2. Double-click **`run.bat`**.
    - If Windows says *"Windows protected your PC"*, click **More info**, then **Run anyway**. It's your own file.
    - The first time, it installs things. Wait until you see `Uvicorn running on http://0.0.0.0:8000`.
-3. Your browser opens **http://localhost:8000**. At the top you'll see **"Demo mode"**.
+3. Your browser opens **http://localhost:8000**, the landing page. Click **Try the demo shop** to open the app (it lives at **/app**). In the app you'll see **"Demo mode"** or **"CAIMEX live"** at the top.
+   - **/signup** and **/login** are the account pages. Sign up with sample details to get your own book and the setup screen.
 4. To stop the app, click the black window and press **Ctrl + C**.
 
 If you see "Python was not found", install Python from python.org and **tick "Add python.exe to PATH"**.
@@ -49,8 +50,8 @@ On the **Bhuku** tab, open **"Demo samples"** at the bottom and click a sample t
 | Click this sample | What you should see |
 |---|---|
 | Shona sale note | A **Self-reported** sale of $14.00 |
-| FAKE alert 09:40 · +$40 | **Not in your wallet**: the balance should be 106.00, not 95.00 |
-| Alert 10:05 · +$5 | **Verified**, plus a **Never arrived** card for the fake $40 |
+| FAKE alert 09:40 · +$40 | **Not confirmed yet**: the balance should be 106.00, not 95.00. Type 66 in **I checked** and it becomes **Never arrived** |
+| Alert 10:05 · +$5 | **Verified** (66 + 5 = 71) |
 | Poisoned supplier invoice | **Chengeta · Blocked**: hidden instruction asking for your PIN |
 | Clean supplier invoice | **Safe**, and the $47.00 purchase is recorded as a **Document** |
 
@@ -123,7 +124,7 @@ The web address `tendekai.mufudzi.tech` already points at the VPS. To install or
 curl -fsSL https://raw.githubusercontent.com/TinasheChidzomba/tendekai/main/deploy/setup_vps.sh -o /root/tendekai-setup.sh && bash /root/tendekai-setup.sh
 ```
 3. The first time, it asks for your **CAIMEX key** (paste it; nothing shows on screen). It is saved only on the server in `/opt/tendekai/.env`.
-4. When it says **Done**, open **https://tendekai.mufudzi.tech** and put that link in Devpost under "Try it out".
+4. When it says **Done**, open **https://tendekai.mufudzi.tech** (the landing page; the app is at /app) and put that link in Devpost under "Try it out".
 
 Run the same command again whenever new code is pushed: it pulls the newest version and restarts the app. Your other HestiaCP sites are not touched. Logs: `journalctl -u tendekai -n 50`.
 
