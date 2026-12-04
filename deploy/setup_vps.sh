@@ -128,6 +128,48 @@ done
 [ -n "$ok" ] || { journalctl -u "$SERVICE" -n 30 --no-pager; fail "the app did not start (log above)."; }
 echo "   App running on 127.0.0.1:$PORT"
 
+# Auto-update: every 5 minutes, pull new commits from GitHub (main) and restart the app.
+# Turn it off with:  systemctl disable --now tendekai-update.timer
+cat > /usr/local/bin/tendekai-update <<'UPDATER'
+#!/usr/bin/env bash
+set -euo pipefail
+APP_DIR=/opt/tendekai
+as_app() { runuser -u tendekai -- "$@"; }
+old="$(as_app git -C "$APP_DIR" rev-parse HEAD)"
+as_app git -C "$APP_DIR" fetch -q origin main
+new="$(as_app git -C "$APP_DIR" rev-parse origin/main)"
+[ "$old" = "$new" ] && exit 0
+as_app git -C "$APP_DIR" reset -q --hard origin/main
+if ! as_app git -C "$APP_DIR" diff --quiet "$old" "$new" -- requirements.txt; then
+  as_app "$APP_DIR/.venv/bin/pip" install -q -r "$APP_DIR/requirements.txt"
+fi
+systemctl restart tendekai
+logger -t tendekai-update "updated ${old:0:7} -> ${new:0:7}"
+UPDATER
+chmod 755 /usr/local/bin/tendekai-update
+cat > /etc/systemd/system/tendekai-update.service <<'UNIT'
+[Unit]
+Description=Pull the newest TendekAI code from GitHub and restart if it changed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/tendekai-update
+UNIT
+cat > /etc/systemd/system/tendekai-update.timer <<'UNIT'
+[Unit]
+Description=Check GitHub for TendekAI updates every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable -q --now tendekai-update.timer
+echo "   Auto-update on: new code on GitHub goes live within 5 minutes."
+
 # ---------------------------------------------------------------- 6. web address
 say "6/7 Adding $DOMAIN to HestiaCP"
 # shellcheck disable=SC1091

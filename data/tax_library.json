@@ -1,45 +1,61 @@
 {
-  "_note": "SUMMARIES of public sources, for the demo. Before the pilot, replace each 'text' with the exact wording of the official ZIMRA notice or Finance Act section, and update 'date' and 'source'.",
+  "_note": "Mutero Check answers ONLY from these excerpts. Each one names its legal basis (Act, section, ZIMRA public notice) and the date checked. Wording is a plain-language rendering of those texts, not legal advice; check the original notice before relying on it. Proposals are labelled as proposals until they become law. Last reviewed 2026-12-04.",
   "excerpts": [
     {
       "id": "M1",
-      "title": "Landlords and informal-trader tenants (from 1 January 2026)",
-      "date": "2026-01-01",
-      "source": "https://zimpricecheck.com/news/why-zimra-is-asking-for-tenant-registers-and-what-it-means-for-landlords/",
-      "keywords": "landlord rent tenant register presumptive tax informal trader withhold shop stall mutero rendi landlord",
-      "text": "From 1 January 2026, landlords must withhold presumptive tax from tenants who are unregistered informal traders, and must send ZIMRA a register of such tenants every quarter. If you rent your shop or stall and are not registered with ZIMRA, your landlord may deduct this tax and report you on the register."
+      "title": "Informal traders' tax collected by landlords (10% of rent)",
+      "date": "2026-12-04",
+      "source": "https://www.heraldonline.co.zw/withholding-of-presumptive-tax-from-informal-traders/",
+      "keywords": "informal trader tax rent landlord lessor withhold 10% stall shop market council tenant clearance certificate rendi muridzi imba yerendi",
+      "text": "Legal basis: Income Tax Act [Chapter 23:06], section 36C read with the Twenty-Sixth Schedule. If you are an informal trader who pays rent for a stall, shop or other trading place (or to a council), the person or council you pay rent to must collect presumptive tax of 10% of the rent and pay it to ZIMRA. They do not have to deduct it if you show them a valid ZIMRA tax clearance certificate. This tax is still in force in 2026, alongside the new rental tax that landlords pay on their own income."
     },
     {
       "id": "M2",
-      "title": "Rates linked to rent (ZIMRA public notice, as reported)",
-      "date": "2026-01-01",
-      "source": "ZIMRA public notice as reported by The Herald (verify the official notice)",
-      "keywords": "rate percent how much rent 10% 15% presumptive rental income tax informal trader landlord",
-      "text": "As reported, landlords collect the informal trader's presumptive tax at 10% of the rent from eligible tenants, while a separate Presumptive Rental Income Tax of 15% of gross rent applies to landlords themselves as a final tax. These are two different taxes. Confirm the exact rates with ZIMRA."
+      "title": "Presumptive Rental Income Tax: the landlord's own tax (15%, from 1 January 2026)",
+      "date": "2026-02-05",
+      "source": "https://www.propzone.co.zw/en/knowledge-base/landlord-tenant/rental-income-tax-zimbabwe-landlords-guide/",
+      "keywords": "rental income tax landlord 15% fifteen percent commercial rent final tax tenant withhold eviction penalty public notice 08 2026 rendi muridzi",
+      "text": "Legal basis: Finance Act, 2025 (Act No. 7 of 2025), which added section 36R and the Thirty-Ninth Schedule to the Income Tax Act; ZIMRA Public Notice 08 of 2026 (5 February 2026). From 1 January 2026, landlords who rent premises to people doing business there pay Presumptive Rental Income Tax. The notice says: \"The tax is charged at a rate of fifteen per centum (15%) of the gross rental received and it is treated as final tax. No deductions or allowances are permitted in determining the tax.\" This is a tax on the landlord, separate from the 10% informal traders' tax. If the landlord or agent does not pay it, ZIMRA can require a business tenant to withhold 15% of the rent and pay it to ZIMRA on the landlord's behalf; a tenant who does this is protected from eviction or a rent increase for three months solely because of complying. Unpaid tax can attract a penalty of up to 100%."
     },
     {
       "id": "M3",
-      "title": "IMTT on mobile money (2026, with proposed 2027 cuts)",
-      "date": "2026-11-01",
-      "source": "https://www.zimbabwesituation.com/news/imtt-rates-to-be-reduced/",
-      "keywords": "imtt 2% tax ecocash transfer mobile money transaction charge zig usd",
-      "text": "In 2026 the Intermediated Money Transfer Tax (IMTT) is 2% on USD transactions and 1.5% on ZiG transactions. The 2027 budget proposes cutting these to 1.75% and 1.25% from 1 January 2027; this is a proposal until it becomes law."
+      "title": "Why a landlord reports business tenants to ZIMRA (2026)",
+      "date": "2026-02-05",
+      "source": "https://www.heraldonline.co.zw/the-impact-of-zimras-new-tax-measures-on-zimbabwes-rental-market-experts-weigh-in/",
+      "keywords": "landlord report register tenant list zimra quarterly return information name says must report mean",
+      "text": "Legal basis: Finance Act, 2025 (section 36R and Thirty-Ninth Schedule of the Income Tax Act) and ZIMRA Public Notice 08 of 2026. Since 1 January 2026, landlords who rent to business tenants must register with ZIMRA and submit returns that include their rental income and information about their tenants. So if your landlord says he must report you to ZIMRA, this is usually what he means: he has to list you as a business tenant. It does not by itself mean you owe extra tax, but if you are an informal trader your landlord must also collect the 10% informal traders' tax from your rent unless you show a valid tax clearance certificate."
     },
     {
       "id": "M4",
-      "title": "Council licences and presumptive tax (proposal, August 2026)",
-      "date": "2026-08-08",
-      "source": "https://www.zimeye.net/2026/08/08/from-tables-to-tax-vendors-targeted-as-govt-coffers-run-dry/",
-      "keywords": "licence license council vendor renew renewal compliance proposal",
-      "text": "In August 2026 the Finance Minister proposed linking the renewal of council trading licences to presumptive-tax compliance. This was a proposal; check with your council and ZIMRA whether it applies to you."
+      "title": "IMTT on mobile money: 2026 rates and the 2027 proposal",
+      "date": "2026-11-19",
+      "source": "https://allafrica.com/stories/202611200213.html",
+      "keywords": "imtt 2% 1.5% 1.75% 1.25% ecocash transfer mobile money transaction intermediated money transfer tax zig usd foreign currency how much percent",
+      "text": "Legal basis: Intermediated Money Transfer Tax, as set by the Finance Act, 2025 for 2026. In 2026 IMTT is 2% on foreign-currency (USD) transfers and 1.5% on ZiG transfers; it was cut from 2% to 1.5% for ZiG in the 2026 Budget, and it can be claimed as a deductible expense by tax-compliant businesses. In the 2027 National Budget presented on 19 November 2026, the Finance Minister proposed cutting IMTT to 1.75% on foreign-currency transfers and 1.25% on ZiG transfers. That is a proposal until Parliament passes the new Finance Act; until then the 2026 rates apply."
     },
     {
       "id": "M5",
-      "title": "Where to get a definite answer",
-      "date": "2026-12-04",
+      "title": "Council licence renewal and presumptive tax (proposal, August 2026)",
+      "date": "2026-08-07",
+      "source": "https://equityaxis.net/post/19330/2026/8/vendor-licences-become-tax-gateways-under-new-treasury-proposal",
+      "keywords": "licence license council vendor renew renewal compliance proposal permit trading kanzuru rezinesi layisense",
+      "text": "Status: proposal, not yet law as at 4 December 2026. In August 2026 the Finance Minister proposed that councils and ZIMRA share records so that renewing a vendor or trading licence would require proof of presumptive-tax compliance. Until this is enacted, ask your council and ZIMRA whether it applies to you. Separately, councils set their own licence rules; for example, Harare business licences are renewed every year by 31 December."
+    },
+    {
+      "id": "M6",
+      "title": "Presumptive tax for small and informal businesses (fixed monthly amounts)",
+      "date": "2025-09-11",
+      "source": "https://allafrica.com/stories/202509110088.html",
+      "keywords": "presumptive tax who must pay do i pay category hairdresser salon cross-border trader vendor taxi kombi bottle store restaurant driving school small-scale miner amount monthly ndinofanira kubhadhara mutero umthelo",
+      "text": "Legal basis: Finance Act, 2024 and ZIMRA Public Notice 51 of 2025. Some small businesses pay presumptive tax: a simplified tax charged as a fixed monthly amount for their type of business. The categories include informal traders, small-scale miners, taxi and commuter omnibus operators, driving schools, hairdressers, cross-border traders, bottle stores and restaurants, with amounts ranging from about US$5 to US$500 a month depending on the category and size. Whether you must pay, and how much, depends on what your business does, so confirm your category with ZIMRA."
+    },
+    {
+      "id": "M7",
+      "title": "Where to get a definite answer from ZIMRA",
+      "date": "2026-10-27",
       "source": "https://www.zimra.co.zw",
-      "keywords": "register registration zimra office help contact sure definite advice",
-      "text": "For a definite answer about your own case, including whether you must register, contact ZIMRA directly or visit a ZIMRA office. TendekAI gives guidance only."
+      "keywords": "register registration zimra office help contact sure definite advice email portal online return file",
+      "text": "For a definite answer about your own case, including whether you must register, contact ZIMRA: email contactcentre@zimra.co.zw, visit www.zimra.co.zw or go to a ZIMRA office. Tax returns are filed online on the ZIMRA Self-Service Portal (mytaxselfservice.zimra.co.zw), as stated in ZIMRA Public Notice 61 of 2026. TendekAI gives guidance only, not tax advice."
     }
   ]
 }
