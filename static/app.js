@@ -620,7 +620,8 @@ function accRow(a = {}) {
 function showSettings(wizard = false) {
   if (ME.demo) {
     openSheet("Demo shop", `<div class="demo-note">You’re in <b>Mai Rudo’s Tuckshop</b>, the public demo. Create your own account to keep your own books, add your EcoCash and bank accounts, and choose how money is sorted.</div>
-      <div class="row wrap"><a class="btn primary" href="/signup">Create my account</a><a class="btn ghost" href="/login">Log in</a></div>`);
+      <div class="row wrap"><a class="btn primary" href="/signup">Create my account</a><a class="btn ghost" href="/login">Log in</a><button class="btn ghost" type="button" id="tour-demo">Show me around</button></div>`);
+    $("#tour-demo").onclick = () => { closeSheet(); tourGo(0); };
     return;
   }
   const b = ME.business, st = b.settings || {};
@@ -650,10 +651,11 @@ function showSettings(wizard = false) {
         <span class="hint">Dial *151# to see it. TendekAI checks every new alert from this balance.</span></label>
       <div class="err" id="biz-err"></div>
       <button class="btn primary" type="submit">${wizard ? "Start my book" : "Save settings"}</button>
-      ${wizard ? "" : `<button class="btn danger" type="button" id="logout">Log out</button>`}
+      ${wizard ? "" : `<button class="btn ghost" type="button" id="tour-again">Show me around</button><button class="btn danger" type="button" id="logout">Log out</button>`}
     </form>`);
   $("#acc-add").onclick = () => { if ($$("#acc-list .acc-row").length < 8) $("#acc-list").insertAdjacentHTML("beforeend", accRow({ rail: "bank" })); };
   $("#acc-list").addEventListener("click", (e) => { const d = e.target.closest("[data-del]"); if (d) d.parentElement.remove(); });
+  $("#tour-again") && ($("#tour-again").onclick = () => { closeSheet(); tourGo(0); });
   $("#logout") && ($("#logout").onclick = async () => { await api("/api/auth/logout", { method: "POST" }).catch(() => {}); location.href = "/login?out=1"; });
   $("#biz-form").onsubmit = async (e) => {
     e.preventDefault();
@@ -668,6 +670,7 @@ function showSettings(wizard = false) {
       if (f.lang.value !== LANG) { LANG = f.lang.value; store.set("lang", LANG); applyLang(); }
       await loadMe(); closeSheet();
       afterSwitch(wizard ? `Your book is ready, ${ME.user.name}. Share an EcoCash SMS, check a POP, or import a statement to begin.` : "Settings saved.");
+      if (wizard) maybeTour();
     } catch (err) { $("#biz-err").textContent = err.message; }
   };
 }
@@ -679,6 +682,77 @@ function afterSwitch(msg) {
 }
 $("#acct-btn").onclick = () => (ME.demo ? (location.href = "/signup") : showSettings());
 $("#settings-btn").onclick = () => showSettings();
+
+
+/* ---------------------------------------------------------------- show me around (optional tour after log-in) */
+const TOUR = [
+  { sel: "#composer", tab: "bhuku", title: "Share or say it", text: "Paste an EcoCash SMS or a proof of payment, or tap the mic and speak." },
+  { sel: '.tabs button[data-tab="check"]', tab: "check", title: "Check before goods leave", text: "Test any payment message or POP, yours or someone else’s." },
+  { sel: '.tabs button[data-tab="books"]', tab: "books", title: "Your books", text: "Profit, statements, and business or personal money." },
+  { sel: '.tabs button[data-tab="tax"]', tab: "tax", title: "Tax help", text: "Answers from official ZIMRA texts." },
+  { sel: '.tabs button[data-tab="passport"]', tab: "passport", title: "Get bankable", text: "Share your record with a lender you choose." },
+  { sel: "#acct-btn", tab: "bhuku", title: "Your business", text: "Accounts, language and settings live here." },
+];
+let tourAt = -1;
+function tourLayer() {
+  let t = $("#tour");
+  if (t) return t;
+  $(".phone").insertAdjacentHTML("beforeend", `<div class="tour" id="tour" hidden>
+    <div class="tour-hole" aria-hidden="true"></div>
+    <div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+      <div class="tour-ic" aria-hidden="true"><svg class="i"><use href="#i-mark"/></svg></div>
+      <div class="tour-dots" aria-hidden="true">${TOUR.map(() => "<i></i>").join("")}</div>
+      <h3 id="tour-title"></h3><p id="tour-text"></p>
+      <div class="tour-acts"></div>
+    </div></div>`);
+  t = $("#tour");
+  t.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-t]"); if (!b) return;
+    const a = b.dataset.t;
+    if (a === "start") tourGo(0); else if (a === "next") tourGo(tourAt + 1); else if (a === "back") tourGo(tourAt - 1); else tourEnd();
+  });
+  addEventListener("resize", () => { if (!t.hidden) tourPlace(); });
+  document.addEventListener("keydown", (e) => { if (!t.hidden && e.key === "Escape") tourEnd(); });
+  return t;
+}
+function showTab(name) { const b = $(`.tabs button[data-tab="${name}"]`); if (b && !b.classList.contains("on")) b.click(); }
+function tourPrompt() {
+  const t = tourLayer(); tourAt = -1; t.hidden = false; t.classList.add("ask");
+  $("#tour-title").textContent = "Show me around?";
+  $("#tour-text").textContent = "A quick tour of TendekAI. Under a minute.";
+  $(".tour-acts").innerHTML = `<button class="btn primary" data-t="start">Show me around</button><button class="btn ghost" data-t="end">Not now</button>`;
+  tourPlace(); $('[data-t="start"]').focus();
+}
+function tourGo(i) {
+  if (i < 0) i = 0;
+  if (i >= TOUR.length) return tourEnd(true);
+  const t = tourLayer(); tourAt = i; t.hidden = false; t.classList.remove("ask");
+  const st = TOUR[i]; showTab(st.tab);
+  $("#tour-title").textContent = st.title; $("#tour-text").textContent = st.text;
+  $$(".tour-dots i").forEach((d, k) => d.classList.toggle("on", k === i));
+  $(".tour-acts").innerHTML = `<button class="btn ghost" data-t="end">Skip</button><span></span>
+    ${i ? `<button class="btn" data-t="back">Back</button>` : ""}<button class="btn primary" data-t="next">${i === TOUR.length - 1 ? "Done" : "Next"}</button>`;
+  requestAnimationFrame(() => { tourPlace(); $('[data-t="next"]').focus(); });
+}
+function tourPlace() {
+  const t = $("#tour"), hole = $(".tour-hole"), card = $(".tour-card");
+  if (tourAt < 0) { hole.style.cssText = ""; card.style.top = ""; card.style.bottom = "18px"; return; }
+  const el = $(TOUR[tourAt].sel), P = t.getBoundingClientRect();
+  if (!el) return tourGo(tourAt + 1);
+  const r = el.getBoundingClientRect(), pad = 6;
+  Object.assign(hole.style, { left: r.left - P.left - pad + "px", top: r.top - P.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+  const below = (r.top + r.height / 2 - P.top) < P.height / 2;
+  card.style.top = below ? r.bottom - P.top + pad + 14 + "px" : "";
+  card.style.bottom = below ? "" : P.bottom - r.top + pad + 14 + "px";
+}
+function tourEnd(done) {
+  store.set("tour_seen", true);
+  const t = $("#tour"); if (t) t.hidden = true;
+  showTab("bhuku");
+  if (done) renderCards([{ type: "info", message: "You’re set. Share your first EcoCash SMS or tap Demo samples to try one." }]);
+}
+$("#side-tour") && ($("#side-tour").onclick = () => tourGo(0));
+const maybeTour = () => { if (!store.get("tour_seen", false)) setTimeout(tourPrompt, 400); };
 
 /* ---------------------------------------------------------------- tabs, language, start-up */
 $$(".tabs button").forEach((b) => b.onclick = () => {
@@ -695,6 +769,7 @@ $$(".langs button").forEach((b) => b.onclick = () => { LANG = b.dataset.lang; st
   const params = new URLSearchParams(location.search);
   loadMe().then(() => {
     if (params.get("setup") && !ME.demo) { history.replaceState(null, "", "/app"); showSettings(true); }
+    else if (params.get("tour")) { history.replaceState(null, "", "/app"); if (!ME.demo) maybeTour(); }
   });
   try {
     const s = await api("/api/status");

@@ -4,171 +4,125 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B2559">
-<title>Log in or create an account · TendekAI</title>
+<title>Log in · TendekAI</title>
 <meta name="description" content="Log in to TendekAI or create a free account for your business.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icon-192.png">
-<link rel="preload" href="/static/fonts/caslon-display-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
-<svg class="sprite" aria-hidden="true">
-  <symbol id="i-mark" viewBox="0 0 48 48"><path d="M24 4l16 5.6v11.3c0 10.2-6.8 18-16 22.1C14.8 38.9 8 31.1 8 20.9V9.6z" fill="none" stroke="#3DB4F2" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 17.2c-2.6-1.8-6-2.3-9-1.8v15c3-.5 6.4 0 9 1.8zm2 0c2.6-1.8 6-2.3 9-1.8v15c-3-.5-6.4 0-9 1.8z" fill="#fff"/></symbol>
-  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zm0 0V20"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 018 0v3M5.5 11h13v9h-13z"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M12 3l7.5 2.8v5.7c0 4.6-3.2 8.1-7.5 9.5-4.3-1.4-7.5-4.9-7.5-9.5V5.8z"/><path d="M8.6 12.2l2.4 2.4 4.4-4.8"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<header class="band sm">
+  <a class="back" href="/" aria-label="Back to the welcome page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></a>
+  <div class="band-in">
+    <div class="tile" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 4l16 5.6v11.3c0 10.2-6.8 18-16 22.1C14.8 38.9 8 31.1 8 20.9V9.6z" fill="none" stroke="#3DB4F2" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 17.2c-2.6-1.8-6-2.3-9-1.8v15c3-.5 6.4 0 9 1.8zm2 0c2.6-1.8 6-2.3 9-1.8v15c-3-.5-6.4 0-9 1.8z" fill="#fff"/></svg></div>
+    <h1 class="word">TendekAI</h1>
+    <p class="tag">Honest books. Honest money.</p>
+  </div>
+</header>
+<svg class="wave" viewBox="0 0 400 58" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0,0 H400 V29 C248,1 128,63 0,24 Z" fill="#0B2559"/>
+  <path d="M0,33 C128,72 248,10 400,38" fill="none" stroke="#3DB4F2" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
 </svg>
 
-<div class="auth">
-  <aside class="auth-side">
-    <a class="brand" href="/"><svg aria-hidden="true"><use href="#i-mark"/></svg>TendekAI</a>
-    <h1>Your book, your money, your record.</h1>
-    <p class="lede">One account for your business. Check every payment, keep business and personal money apart, and build a record a lender can trust.</p>
-    <ul class="promises">
-      <li><span class="ic"><svg class="i"><use href="#i-book"/></svg></span><span><b>Your own book</b>Each business is kept in its own separate book.</span></li>
-      <li><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span><span><b>Never your EcoCash PIN</b>Use a password of 8 or more characters. TendekAI never asks for a PIN.</span></li>
-      <li><span class="ic"><svg class="i"><use href="#i-check"/></svg></span><span><b>Only what’s needed</b>Just the last digits of your accounts are stored.</span></li>
-    </ul>
-    <p class="demo-link">Just looking? <a href="/app">Try the demo shop</a> without an account.</p>
-  </aside>
-
-  <main class="auth-main">
-    <a class="back" href="/"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg>Back to the home page</a>
-    <div class="auth-box">
-      <div id="note"></div>
-      <h2 id="title">Log in</h2>
-      <p class="hello" id="hello">Welcome back. Log in with your phone number.</p>
-      <nav class="switch" aria-label="Log in or create an account">
-        <a href="/login" data-mode="login">Log in</a>
-        <a href="/signup" data-mode="signup">Create account</a>
-      </nav>
-
-      <form class="form" id="form" novalidate>
-        <label class="only-signup">Your name<input name="name" autocomplete="name" placeholder="e.g. Rudo Marufu" maxlength="60"></label>
-        <label>Phone number<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="0771 234 567" maxlength="20"></label>
-        <label>Password
-          <span class="pw"><input id="password" name="password" type="password" required minlength="8" autocomplete="current-password" maxlength="128"><button type="button" id="pw-toggle" aria-controls="password">Show</button></span>
-          <span class="hint only-signup">At least 8 characters. Never use your EcoCash PIN.</span>
-        </label>
-
-        <fieldset class="only-signup">
-          <legend>Your business</legend>
-          <label>Business name<input name="business_name" placeholder="e.g. Rudo’s Tuckshop" maxlength="60"></label>
-          <div class="two">
-            <label>Type of business<select name="btype"></select></label>
-            <label>Town or market<input name="town" placeholder="e.g. Mbare, Harare" maxlength="60"></label>
-          </div>
-          <div>
-            <span style="display:block;font-weight:600;font-size:15.5px;margin-bottom:6px">Language for the app</span>
-            <div class="langpick">
-              <label><input type="radio" name="lang" value="en" checked>English</label>
-              <label><input type="radio" name="lang" value="sn">Shona</label>
-              <label><input type="radio" name="lang" value="nd">Ndebele</label>
-            </div>
-          </div>
-        </fieldset>
-
-        <div class="err" id="err" role="alert"></div>
-        <button class="btn blue" type="submit" id="submit">Log in</button>
-      </form>
-
-      <p class="small-print" id="small-print"></p>
-    </div>
-  </main>
-</div>
+<main class="page">
+  <div class="card">
+    <div id="note"></div>
+    <nav class="seg" aria-label="Log in or create an account">
+      <a href="/login" data-mode="login">Log in</a>
+      <a href="/signup" data-mode="signup">Create account</a>
+    </nav>
+    <form class="form" id="form" novalidate>
+      <label class="su">Your name<input name="name" autocomplete="name" placeholder="e.g. Rudo Marufu" maxlength="60"></label>
+      <label>Phone number<input name="phone" inputmode="tel" autocomplete="tel" placeholder="0771 234 567" maxlength="20"></label>
+      <label class="su">Business name<input name="business_name" placeholder="e.g. Rudo’s Tuckshop" maxlength="60"></label>
+      <label>Password
+        <span class="pw"><input id="password" name="password" type="password" autocomplete="current-password" maxlength="128"><button type="button" id="pw-toggle" aria-controls="password" aria-pressed="false">Show</button></span>
+        <span class="hint su">8 or more characters. Never your EcoCash PIN.</span>
+      </label>
+      <div class="err" id="err" role="alert"></div>
+      <button class="pill" type="submit" id="submit">Log in</button>
+    </form>
+    <p class="small" id="small"></p>
+  </div>
+  <p class="quiet">Just looking? <a href="/app">Try the demo shop</a></p>
+</main>
 
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
   const params = new URLSearchParams(location.search);
-  const nextUrl = (() => { const n = params.get("next") || "/app"; return /^\/(?!\/)/.test(n) ? n : "/app"; })();
-  const BTYPES = ["tuckshop", "market stall", "salon", "hardware", "cross-border", "food", "clothing", "services", "other"];
-  $("form [name=btype]").innerHTML = BTYPES.map((x) => `<option value="${x}">${x[0].toUpperCase() + x.slice(1)}</option>`).join("");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
+  const safeNext = () => { const n = params.get("next") || ""; return /^\/(?!\/)/.test(n) ? n : ""; };
   let mode = location.pathname.startsWith("/signup") ? "signup" : "login";
+
   function setMode(m, push) {
     mode = m;
-    const signup = m === "signup";
-    document.title = (signup ? "Create your account" : "Log in") + " · TendekAI";
-    $("#title").textContent = signup ? "Create your account" : "Log in";
-    $("#hello").textContent = signup ? "Free for traders. It takes about two minutes." : "Welcome back. Log in with your phone number.";
-    $("#submit").textContent = signup ? "Create account" : "Log in";
-    $$(".switch a").forEach((a) => { if (a.dataset.mode === m) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-    $$(".only-signup").forEach((el) => el.hidden = !signup);
-    $("form [name=password]").autocomplete = signup ? "new-password" : "current-password";
-    $("#small-print").innerHTML = signup
-      ? "This is a hackathon build. Please use sample details, not real customer records. Tax answers are guidance, not tax advice."
-      : "Forgot your password? Contact the TendekAI team to reset it. New here? <a href=\"/signup\" data-mode=\"signup\">Create an account</a>.";
+    const up = m === "signup";
+    document.title = (up ? "Create account" : "Log in") + " · TendekAI";
+    $$(".seg a").forEach((a) => a.dataset.mode === m ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    $$(".su").forEach((el) => el.hidden = !up);
+    $("#submit").textContent = up ? "Create account" : "Log in";
+    $("#password").autocomplete = up ? "new-password" : "current-password";
+    $("#small").textContent = up ? "Free for traders. Use sample details during the hackathon." : "Forgot your password? Contact the TendekAI team.";
     $("#err").textContent = "";
-    if (push) history.replaceState(null, "", (signup ? "/signup" : "/login") + location.search);
+    if (push) history.replaceState(null, "", (up ? "/signup" : "/login") + location.search);
   }
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest("a[data-mode]");
-    if (!a) return;
-    e.preventDefault(); setMode(a.dataset.mode, true);
-    const first = $(mode === "signup" ? "form [name=name]" : "form [name=phone]"); first && first.focus();
-  });
+  $$(".seg a").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); setMode(a.dataset.mode, true); }));
   setMode(mode, false);
 
   $("#pw-toggle").addEventListener("click", () => {
-    const i = $("form [name=password]"); const show = i.type === "password";
-    i.type = show ? "text" : "password"; $("#pw-toggle").textContent = show ? "Hide" : "Show";
+    const i = $("#password"), show = i.type === "password";
+    i.type = show ? "text" : "password";
+    $("#pw-toggle").textContent = show ? "Hide" : "Show";
     $("#pw-toggle").setAttribute("aria-pressed", String(show));
   });
 
-  function check(f) {
-    const v = (n) => (f.elements[n] ? f.elements[n].value.trim() : "");
+  function problem(f) {
+    const v = (n) => f.elements[n].value.trim();
     if (mode === "signup" && v("name").length < 2) return ["name", "Enter your name."];
     if (v("phone").replace(/\D/g, "").length < 9) return ["phone", "Enter your phone number, for example 0771 234 567."];
-    if (f.elements.password.value.length < 8) return ["password", mode === "signup" ? "Use a password of at least 8 characters. Never use your EcoCash PIN." : "Enter your password."];
-    if (mode === "signup" && /^\d{4,5}$/.test(f.elements.password.value)) return ["password", "That looks like a PIN. Use a longer password, not your EcoCash PIN."];
     if (mode === "signup" && v("business_name").length < 2) return ["business_name", "Enter your business name."];
+    const pw = f.elements.password.value;
+    if (pw.length < 8) return ["password", mode === "signup" ? "Use 8 or more characters. Never your EcoCash PIN." : "Enter your password."];
     return null;
   }
 
   $("#form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const f = e.target;
-    const bad = check(f);
+    const f = e.target, bad = problem(f);
     if (bad) { $("#err").textContent = bad[1]; f.elements[bad[0]].focus(); return; }
-    const fd = Object.fromEntries(new FormData(f));
+    const v = (n) => f.elements[n].value.trim();
+    let lang = "en"; try { lang = JSON.parse(localStorage.getItem("lang")) || "en"; } catch { /* storage unavailable */ }
     const body = mode === "signup"
-      ? { name: fd.name, phone: fd.phone, password: fd.password, business_name: fd.business_name, btype: fd.btype, town: fd.town, lang: fd.lang || "en" }
-      : { phone: fd.phone, password: fd.password };
+      ? { name: v("name"), phone: v("phone"), business_name: v("business_name"), password: f.elements.password.value, lang }
+      : { phone: v("phone"), password: f.elements.password.value };
     const btn = $("#submit"), label = btn.textContent;
     btn.disabled = true; btn.textContent = mode === "signup" ? "Creating your account…" : "Logging in…"; $("#err").textContent = "";
     try {
       const r = await fetch(mode === "signup" ? "/api/auth/signup" : "/api/auth/login",
         { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong. Check your details and try again.");
-      if (mode === "signup") {
-        try { localStorage.setItem("lang", JSON.stringify(body.lang)); } catch { /* storage unavailable */ }
-        location.href = "/app?setup=1";
-      } else {
-        const lang = data.business && data.business.lang;
-        if (lang) { try { localStorage.setItem("lang", JSON.stringify(lang)); } catch { /* storage unavailable */ } }
-        location.href = nextUrl;
-      }
+      if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Check your details and try again.");
+      const bl = data.business && data.business.lang;
+      if (bl) { try { localStorage.setItem("lang", JSON.stringify(bl)); } catch { /* storage unavailable */ } }
+      location.href = mode === "signup" ? "/app?setup=1" : (safeNext() || "/app?tour=1");
     } catch (err) {
       $("#err").textContent = err.message || "Couldn’t reach TendekAI. Check your connection and try again.";
       btn.disabled = false; btn.textContent = label;
     }
   });
 
-  if (params.get("out")) $("#note").innerHTML = `<div class="note ok">You’ve logged out. Log in again or open the demo shop.</div>`;
+  if (params.get("out")) $("#note").innerHTML = `<div class="note ok">You’ve logged out.</div>`;
   fetch("/api/me").then((r) => r.ok ? r.json() : null).then((me) => {
     if (!me || me.demo) return;
-    $("#note").innerHTML = `<div class="note info">You’re logged in as <b>${esc(me.user.name)}</b> for <b>${esc(me.business.name)}</b>.
-      <div class="acts"><a class="btn blue sm" href="/app">Open my books</a><button class="btn navy-line sm" type="button" id="logout">Log out</button></div></div>`;
+    $("#note").innerHTML = `<div class="note">Signed in as <b>${esc(me.user.name)}</b>, ${esc(me.business.name)}.
+      <div class="row"><a class="btn-sm fill" href="/app">Open my books</a><button class="btn-sm" type="button" id="logout">Log out</button></div></div>`;
     $("#logout").addEventListener("click", async () => {
       await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-      location.href = location.pathname + "?out=1";
+      location.href = "/login?out=1";
     });
   }).catch(() => {});
 })();

@@ -4,261 +4,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B2559">
-<title>TendekAI: know the money is real before the goods leave the counter</title>
-<meta name="description" content="TendekAI is an AI bookkeeper for Zimbabwe's tuckshops and market traders. It checks EcoCash alerts, proofs of payment and statements against your own balance, and builds a Credit Passport you control. Built on CAIMEX.">
+<title>Welcome to TendekAI</title>
+<meta name="description" content="TendekAI: honest books for every tuckshop and market stall. Check every payment, keep your books and get bankable. Built on CAIMEX.">
 <meta property="og:title" content="TendekAI: honest books, honest money, get bankable">
-<meta property="og:description" content="Checks EcoCash alerts, POPs and statements against your own balance. Calls a payment fake only with proof.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icon-192.png">
-<link rel="preload" href="/static/fonts/caslon-display-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/site.css">
 </head>
 <body>
-<svg class="sprite" aria-hidden="true">
-  <symbol id="i-mark" viewBox="0 0 48 48"><path d="M24 4l16 5.6v11.3c0 10.2-6.8 18-16 22.1C14.8 38.9 8 31.1 8 20.9V9.6z" fill="none" stroke="#3DB4F2" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 17.2c-2.6-1.8-6-2.3-9-1.8v15c3-.5 6.4 0 9 1.8zm2 0c2.6-1.8 6-2.3 9-1.8v15c-3-.5-6.4 0-9 1.8z" fill="#fff"/></symbol>
-  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v13M6.5 12.5L12 18l5.5-5.5"/></symbol>
-</svg>
-<a class="skip" href="#main">Skip to content</a>
-
-<header class="site-head">
-  <div class="wrap">
-    <a class="brand" href="/"><svg aria-hidden="true"><use href="#i-mark"/></svg>TendekAI</a>
-    <nav class="site-nav" aria-label="Sections">
-      <a href="#how">How it works</a>
-      <a href="#checks">What it checks</a>
-      <a href="#safety">Safety</a>
-      <a href="#lenders">For lenders</a>
-    </nav>
-    <div class="head-acts" id="head-acts">
-      <a class="login" href="/login">Log in</a>
-      <a class="btn sky sm" href="/signup">Create account</a>
-    </div>
+<header class="band">
+  <div class="band-in">
+    <div class="tile" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 4l16 5.6v11.3c0 10.2-6.8 18-16 22.1C14.8 38.9 8 31.1 8 20.9V9.6z" fill="none" stroke="#3DB4F2" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 17.2c-2.6-1.8-6-2.3-9-1.8v15c3-.5 6.4 0 9 1.8zm2 0c2.6-1.8 6-2.3 9-1.8v15c-3-.5-6.4 0-9 1.8z" fill="#fff"/></svg></div>
+    <p class="hi">Welcome to</p>
+    <h1 class="word">TendekAI</h1>
+    <p class="tag">Honest books for every tuckshop and market stall, right on your phone.</p>
   </div>
 </header>
+<svg class="wave" viewBox="0 0 400 58" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0,0 H400 V29 C248,1 128,63 0,24 Z" fill="#0B2559"/>
+  <path d="M0,33 C128,72 248,10 400,38" fill="none" stroke="#3DB4F2" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+</svg>
 
-<main id="main">
-<section class="hero">
-  <div class="wrap">
-    <div>
-      <h1>Know the money is real before the goods leave the counter.</h1>
-      <p class="sub">TendekAI is a bookkeeper in your phone for tuckshops, market stalls and small shops in Zimbabwe. It checks EcoCash alerts, proofs of payment and statements against your own balance, keeps business and personal money apart, and turns your book into a record a lender can trust.</p>
-      <div class="ctas" id="hero-ctas">
-        <a class="btn sky" href="/signup">Create your free account</a>
-        <a class="btn line" href="/app">Try the demo shop</a>
-      </div>
-      <p class="fine">Works in any phone browser, in Shona, Ndebele and English. Nothing to download from an app store.</p>
-    </div>
-
-    <div class="book" aria-label="Example payment checks">
-      <div class="book-top"><h2>Check a payment</h2><span>Examples from the demo shop</span></div>
-      <div class="picks" role="group" aria-label="Choose an example">
-        <button type="button" data-k="fake" aria-pressed="true">Fake $40</button>
-        <button type="button" data-k="real" aria-pressed="false">Genuine $5</button>
-        <button type="button" data-k="gap" aria-pressed="false">After airtime</button>
-        <button type="button" data-k="pop" aria-pressed="false">Bank POP</button>
-        <button type="button" data-k="other" aria-pressed="false">Someone else’s</button>
-      </div>
-      <div class="page" id="page" aria-live="polite"></div>
-      <div class="book-foot">TendekAI does this maths for every alert you share. The AI reads; plain code decides.</div>
-    </div>
+<main class="page">
+  <div class="feats">
+    <div class="feat"><span class="ic t-blue"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 2.8v5.7c0 4.6-3.2 8.1-7.5 9.5-4.3-1.4-7.5-4.9-7.5-9.5V5.8z"/><path d="M8.6 12.2l2.4 2.4 4.4-4.8"/></svg></span>Payments</div>
+    <div class="feat"><span class="ic t-sky"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zm0 0V20"/></svg></span>Books</div>
+    <div class="feat"><span class="ic t-indigo"><svg viewBox="0 0 24 24"><path d="M5.5 20v-8M11 20V5M16.5 20v-5.5M3 20h18"/></svg></span>Credit</div>
   </div>
-</section>
 
-<section class="sec" id="problem">
-  <div class="wrap">
-    <h2>One phone. Four ways to lose money.</h2>
-    <p class="intro">A trader’s phone is her till, her bank and her filing cabinet. Most of Zimbabwe’s 1.4 million informal businesses run this way, and the money trail on that phone is unstructured, unchecked and invisible to anyone who could help.</p>
-    <div class="losses">
-      <div><h3>Fake payment messages</h3><p>Apps make convincing EcoCash “you have received” messages. A customer shows one at the counter and walks out with the stock.</p></div>
-      <div><h3>Money that isn’t all business</h3><p>School fees from a sister, airtime, a cash-out for groceries. Mixed into one wallet, profit becomes a guess.</p></div>
-      <div><h3>Tax rules arriving through the landlord</h3><p>Landlords collect presumptive tax with the rent and now report tenants to ZIMRA. Most traders don’t know what applies to them.</p></div>
-      <div><h3>Invisible to lenders</h3><p>Only 1% of small business owners use bank credit. Without records, a good trader looks the same as a risky one.</p></div>
-    </div>
-    <p class="src">Sources: FinScope MSME Survey Zimbabwe 2022; Income Tax Act section 36C; ZIMRA Public Notice 08 of 2026; police and press reports of fake EcoCash messages.</p>
+  <div class="acts" id="acts">
+    <a class="pill" href="/signup">Get started<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <p class="have">Already have an account? <a href="/login">Log in</a></p>
+    <p class="quiet">Just looking? <a href="/app">Try the demo shop</a></p>
   </div>
-</section>
-
-<section class="sec paper" id="how">
-  <div class="wrap">
-    <h2>How it works</h2>
-    <p class="intro">You keep trading the way you do now. TendekAI listens to the money you already receive and keeps the book for you.</p>
-    <ol class="steps">
-      <li><h3>Share what you receive</h3><p>Forward an EcoCash SMS, a customer’s proof of payment or your statement. Or just say what you sold, in Shona, Ndebele or English.</p></li>
-      <li><h3>TendekAI checks it</h3><p>Your own balance, your own accounts and your statement are the proof. A message on its own is never enough.</p></li>
-      <li><h3>Your book keeps itself</h3><p>Every entry shows where it came from: verified, from a document, or what you told it. True profit counts fees and tax.</p></li>
-      <li><h3>Borrow on your record</h3><p>When you’re ready, share a Credit Passport with a lender you choose, for as long as you choose.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="sec" id="checks">
-  <div class="wrap">
-    <h2>What it checks for you</h2>
-    <p class="intro">One book for every way money reaches you, with a check for each.</p>
-    <div class="ledger">
-      <div class="row"><h3>Payment alerts</h3><p>EcoCash and other wallet alerts are checked against the last balance you can trust. Green when the numbers fit, amber when they can’t be proven yet, red only with proof.</p><span class="who">Your wallet</span></div>
-      <div class="row"><h3>Proofs of payment</h3><p>Screenshots, PDFs or text from EcoCash, OneMoney, InnBucks, O’mari, Telecash, Mukuru and bank transfers. Checked against your own accounts, then held until the money really arrives.</p><span class="who">Any channel</span></div>
-      <div class="row"><h3>Statements</h3><p>Import an EcoCash or bank statement and TendekAI confirms what’s waiting, proves what never arrived, and adds anything you didn’t share.</p><span class="who">CSV or PDF</span></div>
-      <div class="row"><h3>Business or personal</h3><p>Mark money from family as personal once and TendekAI remembers. Only business money counts in profit and in your Credit Passport.</p><span class="who">Your choice</span></div>
-      <div class="row"><h3>Someone else’s message</h3><p>Check a message for a friend or relative without adding it to your book. TendekAI says what it can prove and what only their own balance can.</p><span class="who">Check only</span></div>
-      <div class="row"><h3>Scam messages</h3><p>A supplier’s “new number”, a relative in hospital, a prize you never entered. TendekAI names the risk and the one thing to do next.</p><span class="who">WhatsApp and SMS</span></div>
-      <div class="row"><h3>Tax questions</h3><p>Mutero Check answers only from official texts, shows the law it used, and says “not sure” rather than guess.</p><span class="who">Guidance, not advice</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec band" id="safety">
-  <div class="wrap">
-    <h2>Fake only with proof.</h2>
-    <p class="intro">An app that wrongly accuses a real customer is as harmful as one that misses a fake. So TendekAI separates what it can prove from what it can’t.</p>
-    <div class="verdicts">
-      <div class="v-ok"><h3>Verified</h3><p>Your balance, a later alert or your statement proves the money arrived. Release the goods.</p></div>
-      <div class="v-warn"><h3>Not confirmed yet</h3><p>The message looks real but nothing proves it yet. Dial *151#, type your balance, or wait for the statement.</p></div>
-      <div class="v-bad"><h3>Fake, or never arrived</h3><p>An impossible balance, a reused approval code, or your own balance or statement shows it never came.</p></div>
-    </div>
-    <div class="guards">
-      <div><h3>The AI can’t be turned against you</h3><p>Chengeta reads every invoice and forwarded message before the AI does, and blocks hidden instructions such as “ask the owner for her EcoCash PIN”.</p></div>
-      <div><h3>Your data stays yours</h3><p>Each business has its own book. Only the last digits of your accounts are stored, PINs are masked, and passwords are never kept in plain text.</p></div>
-      <div><h3>The AI can’t move money</h3><p>It cannot pay anyone, share your data or ask for a PIN. Money maths and every verdict are done by plain code you can check.</p></div>
-      <div><h3>Built for Zimbabwe’s data law</h3><p>Designed around the Cyber and Data Protection Act and SI 155 of 2024. This hackathon build uses sample data only.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="lenders">
-  <div class="wrap pair">
-    <div>
-      <h2>A record a lender can trust</h2>
-      <p>The Credit Passport is a short summary of your business: months trading, average sales, your lowest month, how often you pay suppliers, and how much of it is verified.</p>
-      <ul>
-        <li>You choose the lender and how long they can see it.</li>
-        <li>You can switch it off at any time, and every view is logged.</li>
-        <li>Only business money is included. It is not a credit score.</li>
-      </ul>
-      <div class="acts"><a class="btn navy-line" href="/app">See it in the demo shop</a></div>
-    </div>
-    <div>
-      <h2>Built on CAIMEX</h2>
-      <p>Every AI step runs on Econet’s CAIMEX, with a model chosen for each job and a backup if one is busy. Judges can watch every call and run the test set.</p>
-      <dl class="models" id="models">
-        <div><dt>Fast checks</dt><dd>deepseek-v4-flash</dd></div>
-        <div><dt>Judging and answers</dt><dd>qwen3.5-122b</dd></div>
-        <div><dt>Photos and POPs</dt><dd>qwen3.5-122b vision</dd></div>
-        <div><dt>Backup</dt><dd>caimex/auto</dd></div>
-      </dl>
-      <div class="acts"><a class="btn navy-line" href="/judge">Open the judge view</a><a class="btn navy-line" href="https://github.com/TinasheChidzomba/tendekai" rel="noopener">Read the code</a></div>
-    </div>
-  </div>
-</section>
-
-<section class="closing">
-  <div class="wrap">
-    <div>
-      <h2 class="sec-h">Start your book today.</h2>
-      <p>Two minutes to set up. Add your EcoCash and bank accounts, choose how money is sorted, and share your first alert.</p>
-    </div>
-    <div class="ctas" id="end-ctas">
-      <a class="btn blue" href="/signup">Create your free account</a>
-      <a class="btn navy-line" href="/app">Try the demo shop</a>
-    </div>
-  </div>
-</section>
 </main>
-
-<footer class="site-foot">
-  <div class="wrap">
-    <div>
-      <a class="brand" href="/"><svg aria-hidden="true" width="30" height="30"><use href="#i-mark"/></svg>TendekAI</a>
-      <p>From <i>tendeka</i>, Shona for “be honest”. Built by MUFUDZI TECH for the Econet E-Novate Hackathon 2026, SME category. Sample data only. Tax answers are guidance, not tax advice.</p>
-    </div>
-    <nav aria-label="Footer">
-      <a href="/login">Log in</a>
-      <a href="/signup">Create account</a>
-      <a href="/app">Demo shop</a>
-      <a href="/judge">Judge view</a>
-      <a href="https://github.com/TinasheChidzomba/tendekai" rel="noopener">GitHub</a>
-    </nav>
-  </div>
-</footer>
+<footer class="foot">Econet E-Novate Hackathon 2026. Built on CAIMEX. <a href="/judge">Judge view</a></footer>
 
 <script>
-(() => {
-  const $ = (s) => document.querySelector(s);
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const EX = {
-    fake: {
-      who: "EcoCash SMS shown at the counter",
-      sms: "You have received USD 40.00 from T MOYO (078*****90). Approval Code: MP261204.0940.A10377. New wallet balance: USD 95.00.",
-      rows: [["Last balance you can trust", "66.00"], ["Plus money received", "+ 40.00"], ["Balance should now be", "106.00", "total"], ["The message says", "95.00", "miss"]],
-      first: ["warn", "Not confirmed yet", "The numbers don’t fit, but that alone isn’t proof. TendekAI asks you to dial *151# and type your real balance."],
-      then: "You dial *151#: your balance is USD 66.00",
-      last: ["bad", "Never arrived", "Your balance didn’t move, so the $40 never came. Don’t release the goods."]
-    },
-    real: {
-      who: "EcoCash SMS",
-      sms: "You have received USD 5.00 from FARAI CHIKAFU (077*****31). Approval Code: MP261204.1005.A10023. New wallet balance: USD 71.00.",
-      rows: [["Last balance you can trust", "66.00"], ["Plus money received", "+ 5.00"], ["Balance should now be", "71.00", "total"], ["The message says", "71.00", "hit"]],
-      first: ["ok", "Verified", "The balance fits. Release the goods; it goes into your book as verified income."]
-    },
-    gap: {
-      who: "EcoCash SMS",
-      sms: "You have received USD 15.00 from CHIPO NDLOVU (077*****12). Approval Code: MP261204.1115.A10026. New wallet balance: USD 54.01.",
-      rows: [["Last balance you can trust", "40.01"], ["Plus money received", "+ 15.00"], ["Balance should now be", "55.01", "total"], ["The message says", "54.01", "miss"]],
-      first: ["warn", "Not confirmed yet", "Something else moved the balance, maybe airtime you didn’t record. A real customer isn’t accused."],
-      then: "Your EcoCash statement is imported: airtime 1.00, then +15.00",
-      last: ["ok", "Confirmed", "The statement proves the $15. The airtime waits for you to mark business or personal."]
-    },
-    pop: {
-      who: "A customer’s proof of payment",
-      sms: "CBZ Bank: Transfer successful. ZIPIT USD 25.00 to account ****4417. Ref ZP2612041122334. From TENDAI MOYO.",
-      rows: [["Paid to", "your CBZ …4417", "hit"], ["Reference", "not used before", "hit"], ["Money in your account", "not yet"]],
-      first: ["warn", "POP: waiting for the money", "A POP is not money. It was paid to your account, so TendekAI waits for your own bank alert."],
-      then: "Your CBZ alert arrives: +25.00 to ****4417",
-      last: ["ok", "POP confirmed", "The money is in your account. The sale is recorded as verified."]
-    },
-    other: {
-      who: "A friend asks you to check her message",
-      sms: "You have received USD 50.00 from K DUBE (077*****04). Approval Code: MP261204.1050.A10501. New wallet balance: USD 20.00.",
-      rows: [["Money received", "50.00"], ["Balance shown after it", "20.00", "miss"], ["Can that happen?", "No", "miss"]],
-      first: ["bad", "Fake message", "A balance can’t be lower than the money just received. This message is fake, whoever’s phone it is on."]
-    }
-  };
-  let timers = [];
-  const verdict = ([cls, label, text]) => `<div class="verdict ${cls}"><b>${label}</b><p>${text}</p></div>`;
-  function show(k) {
-    timers.forEach(clearTimeout); timers = [];
-    const e = EX[k];
-    document.querySelectorAll(".picks button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.k === k)));
-    $("#page").innerHTML = `<div class="sms"><small>${e.who}</small>${e.sms}</div>
-      <table class="sum"><tbody>${e.rows.map(([l, v, c]) => `<tr class="${c === "total" ? "total" : ""}"><td class="lbl">${l}</td><td class="n ${/[a-z]/i.test(v) ? "word" : ""} ${c === "hit" ? "hit" : c === "miss" ? "miss" : ""}">${v}</td><td class="m ${c === "hit" ? "hit" : c === "miss" ? "miss" : ""}">${c === "hit" ? "✓" : c === "miss" ? "✗" : ""}</td></tr>`).join("")}</tbody></table>
-      <div id="v">${verdict(e.first)}</div>
-      ${e.then ? `<div class="then" id="then"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>${e.then}</div><div id="v2"></div>` : ""}`;
-    const wait = (fn, ms) => calm ? fn() : timers.push(setTimeout(fn, ms));
-    wait(() => $("#v .verdict").classList.add("show"), 250);
-    if (e.then) {
-      wait(() => $("#then").classList.add("show"), 1500);
-      wait(() => { $("#v2").innerHTML = verdict(e.last); requestAnimationFrame(() => $("#v2 .verdict").classList.add("show")); }, 2200);
-    }
-  }
-  document.querySelectorAll(".picks button").forEach((b) => b.addEventListener("click", () => show(b.dataset.k)));
-  show("fake");
-
-  // Signed in already? Point the buttons at your own books.
-  fetch("/api/me").then((r) => r.ok ? r.json() : null).then((me) => {
-    if (!me || me.demo) return;
-    const first = (me.user && me.user.name || "").split(" ")[0];
-    $("#head-acts").innerHTML = `<a class="btn sky sm" href="/app">Open my books</a>`;
-    $("#hero-ctas").innerHTML = `<a class="btn sky" href="/app">Open my books${first ? ", " + first.replace(/[<>&"]/g, "") : ""}</a><a class="btn line" href="/login">Switch account</a>`;
-    $("#end-ctas").innerHTML = `<a class="btn blue" href="/app">Open my books</a>`;
-  }).catch(() => {});
-  fetch("/api/status").then((r) => r.ok ? r.json() : null).then((s) => {
-    const m = s && s.models; if (!s || !s.ai || !m) return;
-    const rows = [["Fast checks", m.fast], ["Judging and answers", m.strong], ["Photos and POPs", m.vision], ["Backup", m.fallback]].filter(([, v]) => v);
-    if (rows.length) $("#models").innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${String(v).replace(/[<>&"]/g, "")}</dd></div>`).join("");
-  }).catch(() => {});
-})();
+// Already signed in? Go straight to your books.
+fetch("/api/me").then((r) => r.ok ? r.json() : null).then((me) => {
+  if (!me || me.demo) return;
+  const first = String((me.user && me.user.name) || "").split(" ")[0].replace(/[<>&"]/g, "");
+  document.getElementById("acts").innerHTML = `<a class="pill" href="/app">Open my books<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <p class="have">Signed in${first ? " as " + first : ""}. <a href="/login">Switch account</a></p>`;
+}).catch(() => {});
 </script>
 </body>
 </html>
