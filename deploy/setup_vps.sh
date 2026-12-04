@@ -132,8 +132,16 @@ echo "   App running on 127.0.0.1:$PORT"
 say "6/7 Adding $DOMAIN to HestiaCP"
 # shellcheck disable=SC1091
 source "$HESTIA/conf/hestia.conf"
-HUSER="admin"
-v-list-user "$HUSER" >/dev/null 2>&1 || HUSER="$(v-list-users plain | awk 'NR==1{print $1}')"
+# Use the HestiaCP user that owns this address or its parent domain (mufudzi.tech).
+owner_of() {
+  { grep -ls "^DOMAIN='$1'" "$HESTIA"/data/users/*/web.conf "$HESTIA"/data/users/*/dns.conf \
+      "$HESTIA"/data/users/*/mail.conf 2>/dev/null || true; } | awk -F/ 'NR==1{print $(NF-1)}'
+}
+HUSER="$(owner_of "$DOMAIN")"
+[ -n "$HUSER" ] || HUSER="$(owner_of "${DOMAIN#*.}")"
+if [ -z "$HUSER" ]; then
+  if v-list-user admin >/dev/null 2>&1; then HUSER="admin"; else HUSER="$(v-list-users plain | awk 'NR==1{print $1}')"; fi
+fi
 echo "   HestiaCP user: $HUSER"
 
 if [ -n "${PROXY_SYSTEM:-}" ]; then
