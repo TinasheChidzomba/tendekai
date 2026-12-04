@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B2559">
+<title>TendekAI Credit Passport, lender view</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:"Caslon";src:url(/static/fonts/caslon-text-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Caslon Display";src:url(/static/fonts/caslon-display-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Source Sans 3";src:url(/static/fonts/source-sans-3.woff2) format("woff2");font-weight:200 900;font-display:swap}
+  :root{--navy-900:#0A1E46;--navy:#0B2559;--sky:#3DB4F2;--sky-300:#93D4F7;--ice:#E8F4FD;--line:#DAE3EE;--text:#0E1B33;--muted:#5D6B82;--bad:#BC3126;--bad-t:#FBEAE7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;background:#F3F6FA;color:var(--text);font-size:16px;line-height:1.5}
+  .band{background:var(--navy);color:#fff;background-image:repeating-linear-gradient(to bottom,transparent 0 25px,rgba(147,212,247,.12) 25px 26px)}
+  .band .in{max-width:860px;margin:0 auto;padding:26px 24px 24px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;gap:14px;align-items:center}
+  .brand svg{width:44px;height:44px}
+  h1{margin:0;font-family:"Caslon Display",Georgia,serif;font-weight:400;font-size:34px;line-height:1}
+  h1 small{display:block;font-family:"Source Sans 3",sans-serif;font-size:15px;color:var(--sky-300);margin-top:6px}
+  .tag{font-size:13.5px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(147,212,247,.3);padding:5px 12px;border-radius:99px}
+  .wrap{max-width:860px;margin:0 auto;padding:22px 24px 40px}
+  .meta{font-size:15.5px;color:var(--muted);margin:0 0 18px}
+  .meta b{color:var(--text)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:18px}
+  .tile{background:#fff;padding:16px 18px}
+  .tile .v{font-family:"Caslon",Georgia,serif;font-size:30px;line-height:1.1;color:var(--navy);font-variant-numeric:lining-nums tabular-nums}
+  .tile .l{font-size:14px;color:var(--muted);margin-top:4px}
+  .page{background-color:#fff;border:1px solid var(--line);border-radius:16px;padding:5px 22px 22px 60px;
+    background-image:linear-gradient(to right,transparent 0 42px,rgba(61,180,242,.45) 42px 43px,transparent 43px),repeating-linear-gradient(to bottom,transparent 0 27px,#E3EEF8 27px 28px)}
+  .page h2{font-family:"Caslon",Georgia,serif;font-weight:400;font-size:21px;color:var(--navy);margin:0 0 4px;line-height:28px}
+  .page p{font-family:"Caslon",Georgia,serif;font-size:17px;line-height:28px;margin:0}
+  .notice{font-size:14px;color:var(--muted);margin-top:18px;padding-left:14px;border-left:3px solid var(--sky)}
+  .err{background:var(--bad-t);color:var(--bad);border-radius:14px;padding:18px 20px;font-weight:700}
+  @media (max-width:640px){.grid{grid-template-columns:1fr 1fr}.page{padding-left:22px;background-image:repeating-linear-gradient(to bottom,transparent 0 27px,#E3EEF8 27px 28px)}}
+</style>
+</head>
+<body>
+<div class="band"><div class="in">
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 5.6v11.3c0 10.2-6.8 18-16 22.1C14.8 38.9 8 31.1 8 20.9V9.6z" fill="none" stroke="#3DB4F2" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 17.2c-2.6-1.8-6-2.3-9-1.8v15c3-.5 6.4 0 9 1.8zm2 0c2.6-1.8 6-2.3 9-1.8v15c-3-.5-6.4 0-9 1.8z" fill="#fff"/></svg>
+    <h1>Credit Passport<small>Shared by a TendekAI trader, with consent</small></h1>
+  </div>
+  <span class="tag">Lender view</span>
+</div></div>
+<div class="wrap"><div id="out">Loading</div></div>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const token = new URLSearchParams(location.search).get("token") || "";
+fetch("/api/lender/" + encodeURIComponent(token)).then(async (r) => {
+  const p = await r.json();
+  const out = document.getElementById("out");
+  if (!r.ok) { out.innerHTML = `<div class="err">${esc(p.error || "This passport is not available.")}</div>`; return; }
+  const f = p.features;
+  const pct = (x) => Math.round((x || 0) * 100) + "%";
+  out.innerHTML = `
+    <p class="meta">Shared with <b>${esc(p.lender)}</b> until <b>${esc(p.expires_at.slice(0, 10))}</b>. Period covered: ${esc(f.period)}.</p>
+    <div class="grid">
+      <div class="tile"><div class="v">${esc(f.currency)} ${Number(f.avg_monthly_sales).toLocaleString()}</div><div class="l">average monthly sales</div></div>
+      <div class="tile"><div class="v">${pct(f.verified_share)}</div><div class="l">sales verified by wallet alerts</div></div>
+      <div class="tile"><div class="v">${pct(f.self_reported_share)}</div><div class="l">self-reported sales</div></div>
+      <div class="tile"><div class="v">${esc(f.months_active)}</div><div class="l">months with sales</div></div>
+      <div class="tile"><div class="v">${pct(f.lowest_month_ratio)}</div><div class="l">lowest month against the average</div></div>
+      <div class="tile"><div class="v">${esc(f.supplier_payment_months)}</div><div class="l">months paying suppliers</div></div>
+    </div>
+    <div class="page"><h2>Summary</h2><p>${esc(p.summary)}</p></div>
+    <p class="notice">${esc(p.notice)} Raw messages and personal details are never shared. This view is logged, and the trader can revoke it at any time.</p>`;
+});
+</script>
+</body>
+</html>

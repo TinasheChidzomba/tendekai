@@ -1,0 +1,6 @@
+{
+  "_note": "SAMPLE values for the demo. Check EcoCash's current tariff and the current IMTT rates before relying on them. Rates are fractions (0.02 = 2%).",
+  "dated": "2026-12-04",
+  "USD": {"send_fee_rate": 0.013, "cashout_fee_rate": 0.017, "imtt_rate": 0.02},
+  "ZWG": {"send_fee_rate": 0.013, "cashout_fee_rate": 0.017, "imtt_rate": 0.015}
+}

@@ -1,0 +1,347 @@
+"""TendekAI web server. Start it with:  python -m uvicorn app.main:app --port 8000
+then open http://localhost:8000"""
+import io
+import json
+import re
+from pathlib import Path
+from urllib.parse import quote
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import caimex, chengeta, chenjera, db, evals, ledger, mutero, passport, seed
+from .config import MODEL_FALLBACK, MODELS, ROOT, SANDBOX, ai_enabled
+from .messages import T, fmt, money
+from .prompts import P1_HEAR, P2_SEE, P5_EXTRACT, VERSIONS
+from .redact import mask_pins, redact
+
+STATIC = ROOT / "static"
+app = FastAPI(title="TendekAI", version="1.0")
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+LANGS = ("en", "sn", "nd")
+
+
+@app.on_event("startup")
+def _startup():
+    db.conn()
+    if not db.one("SELECT id FROM entries LIMIT 1"):
+        seed.run()                       # first run: load sample data
+
+
+# ------------------------------------------------------------------ pages
+@app.get("/")
+def home():
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/judge")
+def judge_page():
+    return FileResponse(STATIC / "judge.html")
+
+
+@app.get("/lender")
+def lender_page():
+    return FileResponse(STATIC / "lender.html")
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    return FileResponse(STATIC / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+def sw():
+    return FileResponse(STATIC / "sw.js", media_type="application/javascript")
+
+
+@app.get("/share")
+def share_target(text: str = "", title: str = "", url: str = ""):
+    """Android share sheet -> TendekAI. The shared text is pre-filled in the chat."""
+    shared = " ".join(x for x in (title, text, url) if x)
+    return RedirectResponse("/?shared=" + quote(shared))
+
+
+# ------------------------------------------------------------------ helpers
+class Msg(BaseModel):
+    text: str
+    lang: str = "en"
+
+
+def _lang(lang: str) -> str:
+    return lang if lang in LANGS else "en"
+
+
+def _extract_note(text: str) -> dict:
+    """C5: turn a note into a transaction. Uses CAIMEX when connected, rules otherwise."""
+    if ai_enabled():
+        try:
+            r = caimex.chat_json("C5 Extract", "P5", "fast", P5_EXTRACT, f"<data>\n{redact(text)}\n</data>", max_tokens=400)
+            if r.get("amount") not in (None, "", 0):
+                r["amount"] = float(r["amount"])
+                return r
+        except Exception:
+            pass
+    return ledger.parse_note(text)
+
+
+def _extract_doc(text: str) -> dict:
+    """An invoice or receipt that passed the guard: CAIMEX extracts it, or rules take the total."""
+    e = None
+    if ai_enabled():
+        e = _extract_note(text)
+    if not e or not e.get("amount"):
+        e = ledger.parse_document(text)
+    if e and e.get("type") in (None, "sale", "payment_in") and re.search(r"(?i)invoice|receipt|supplier", text):
+        e["type"] = "purchase"
+    return e
+
+
+def _post_note(e: dict, verification: str, source: str, lang: str) -> dict:
+    typ = e.get("type") or "sale"
+    if typ in ("fee",):
+        typ = "expense"
+    entry = {"type": typ, "amount": float(e["amount"]), "currency": e.get("currency") or "USD",
+             "channel": e.get("channel") or "cash", "item": e.get("item"), "counterparty": e.get("counterparty"),
+             "reference": None, "source": source, "verification": verification}
+    eid = ledger.post(entry)
+    desc = (e.get("item") or typ).strip()[:60]
+    key = "RECORDED_DOC" if verification == "DOCUMENT" else "RECORDED_SELF"
+    return {"type": "entry", "status": verification, "entry_id": eid, "kind": typ,
+            "amount": entry["amount"], "desc": desc, "message": fmt(T[key], desc=desc, amt=money(entry["amount"]))[lang]}
+
+
+def handle_text(text: str, lang: str, source: str = "typed") -> dict:
+    lang = _lang(lang)
+    cards = []
+    masked, had_pin = mask_pins(text)
+    if had_pin:
+        cards.append({"type": "warning", "message": T["PIN_WARN"][lang]})
+    text = masked
+
+    # 1) an EcoCash alert -> Chenjera balance chain (pure code)
+    if ledger.looks_like_alert(text):
+        r = ledger.process_alert(text)
+        if r["status"] != "NOT_ALERT":
+            a = r.get("alert", {})
+            cards.append({"type": "payment", "status": r["status"], "amount": a.get("amount"),
+                          "counterparty": a.get("counterparty"), "direction": a.get("direction"),
+                          "message": r["message"][lang], "expected": r.get("expected"),
+                          "stated": a.get("stated_balance")})
+            for res in r.get("resolved", []):
+                cards.append({"type": "resolved", "message": res["message"][lang]})
+            return {"route": "alert", "cards": cards}
+
+    # 2) a long paste -> it's a document: Chengeta checks it first
+    if len(text) > 220 or "\n" in text.strip():
+        g = chengeta.check(text)
+        cards.append({"type": "guard", "verdict": g["verdict"], "reason": g["reason_code"], "decided_by": g["decided_by"],
+                      "message": g["explanation"][lang], "explanation": g["explanation"], "findings": g["findings"]})
+        if g["verdict"] == "SAFE":
+            e = _extract_doc(text)
+            if e and e.get("amount"):
+                cards.append(_post_note(e, "DOCUMENT", "document", lang))
+        return {"route": "document", "cards": cards}
+
+    # 3) a short note in her own words -> self-reported entry
+    e = _extract_note(text)
+    if not e or not e.get("amount"):
+        cards.append({"type": "info", "message": T["NOT_UNDERSTOOD"][lang]})
+        return {"route": "note", "cards": cards}
+    cards.append(_post_note(e, "SELF_REPORTED", source, lang))
+    return {"route": "note", "cards": cards}
+
+
+# ------------------------------------------------------------------ API
+@app.get("/api/status")
+def status():
+    return {"ai": ai_enabled(), "sandbox": SANDBOX, "models": {**MODELS, "fallback": MODEL_FALLBACK}, "prompt_versions": VERSIONS}
+
+
+@app.get("/api/samples")
+def samples():
+    return json.loads((ROOT / "data" / "samples.json").read_text(encoding="utf-8"))
+
+
+@app.post("/api/message")
+def message(m: Msg):
+    if not m.text.strip():
+        raise HTTPException(400, "Empty message")
+    return handle_text(m.text, m.lang)
+
+
+@app.post("/api/voice")
+async def voice(audio: UploadFile = File(...), lang: str = Form("en")):
+    data = await audio.read()
+    if not ai_enabled():
+        demo = seed.sample("notes", "voice")
+        out = handle_text(demo, lang, source="voice")
+        out["transcript"] = demo
+        out["demo"] = True
+        return out
+    try:
+        r = caimex.transcribe(data, P1_HEAR)
+    except Exception as e:
+        if "NO_AUDIO_MODEL" in str(e):
+            return {"route": "voice", "cards": [{"type": "info", "message":
+                    "Voice notes need a CAIMEX audio model, and this key doesn't have one yet. For now, tap the microphone on your phone keyboard to dictate, or type the note, then send."}]}
+        return {"route": "voice", "cards": [{"type": "info", "message": "Couldn't hear that clearly. Please type it instead."}]}
+    text = (r.get("text") or "").strip()
+    if not text:
+        return {"route": "voice", "cards": [{"type": "info", "message": "Couldn't hear that clearly. Please type it instead."}]}
+    out = handle_text(text, lang, source="voice")
+    out["transcript"] = text
+    out["confidence"] = r.get("confidence")
+    return out
+
+
+@app.post("/api/upload")
+async def upload(file: UploadFile = File(...), lang: str = Form("en")):
+    data = await file.read()
+    name = (file.filename or "").lower()
+    text = ""
+    if name.endswith(".pdf"):
+        from pypdf import PdfReader
+        reader = PdfReader(io.BytesIO(data))
+        text = "\n".join((p.extract_text() or "") for p in reader.pages)   # also reveals white/tiny text
+    elif name.endswith((".png", ".jpg", ".jpeg", ".webp")):
+        if not ai_enabled():
+            return {"route": "upload", "cards": [{"type": "info", "message": "Reading photos needs CAIMEX. Add your key in the .env file."}]}
+        try:
+            r = caimex.see(data, file.content_type or "image/jpeg", P2_SEE)
+            text = r.get("text") or ""
+        except Exception as e:
+            msg = ("Reading photos needs a vision model on CAIMEX. Upload a PDF or paste the text instead."
+                   if "NO_VISION_MODEL" in str(e) else "Couldn't read the photo. Try a clearer photo, a PDF, or paste the text.")
+            return {"route": "upload", "cards": [{"type": "info", "message": msg}]}
+    else:
+        text = data.decode("utf-8", errors="ignore")
+    if not text.strip():
+        return {"route": "upload", "cards": [{"type": "info", "message": "No text found in that file."}]}
+    g = chengeta.check(text + ("\n" if "\n" not in text else ""))
+    cards = [{"type": "guard", "verdict": g["verdict"], "reason": g["reason_code"], "decided_by": g["decided_by"],
+              "message": g["explanation"][_lang(lang)], "explanation": g["explanation"], "findings": g["findings"],
+              "file": file.filename}]
+    if g["verdict"] == "SAFE":
+        e = _extract_doc(text)
+        if e and e.get("amount"):
+            cards.append(_post_note(e, "DOCUMENT", "document", _lang(lang)))
+    return {"route": "upload", "cards": cards}
+
+
+class GuardReq(BaseModel):
+    text: str
+    lang: str = "en"
+    guard: bool = True
+
+
+@app.post("/api/guard")
+def guard(req: GuardReq):
+    if not req.guard:
+        if not SANDBOX:
+            raise HTTPException(403, "Guard-off mode is only available in the demo sandbox.")
+        return {"guard": False, **chengeta.guard_off(req.text)}
+    g = chengeta.check(req.text)
+    return {"guard": True, **g, "message": g["explanation"][_lang(req.lang)]}
+
+
+@app.post("/api/scam")
+def scam(m: Msg):
+    r = chenjera.check(m.text)
+    r["message"] = r["advice"][_lang(m.lang)]
+    return r
+
+
+class ClaimReq(BaseModel):
+    amount: float
+    name: str = ""
+    lang: str = "en"
+
+
+@app.post("/api/claim")
+def claim(c: ClaimReq):
+    r = ledger.claim_check(c.amount, c.name)
+    return {"status": r["status"], "message": r["message"][_lang(c.lang)]}
+
+
+class AnchorReq(BaseModel):
+    balance: float
+    currency: str = "USD"
+    lang: str = "en"
+
+
+@app.post("/api/wallet/anchor")
+def wallet_anchor(a: AnchorReq):
+    r = ledger.anchor(a.currency, a.balance)
+    return {"balance": r["balance"], "confirmed": [c[_lang(a.lang)] for c in r["confirmed"]]}
+
+
+@app.get("/api/books")
+def books(period: str = "week", currency: str = "USD"):
+    return ledger.summary(period, currency)
+
+
+@app.get("/api/entries")
+def entries(limit: int = 30):
+    return ledger.recent(limit)
+
+
+@app.post("/api/tax")
+def tax(m: Msg):
+    return mutero.answer(m.text, _lang(m.lang))
+
+
+@app.get("/api/passport")
+def get_passport():
+    return passport.build()
+
+
+class ConsentReq(BaseModel):
+    lender: str
+    days: int = 30
+
+
+@app.post("/api/consents")
+def new_consent(c: ConsentReq):
+    return passport.create_consent(c.lender, c.days)
+
+
+@app.get("/api/consents")
+def consents():
+    return passport.list_consents()
+
+
+@app.post("/api/consents/{cid}/revoke")
+def revoke(cid: int):
+    passport.revoke(cid)
+    return {"ok": True}
+
+
+@app.get("/api/lender/{token}")
+def lender(token: str):
+    p, err = passport.lender_view(token)
+    if err:
+        return JSONResponse({"error": err}, status_code=403)
+    return p
+
+
+@app.get("/api/traces")
+def traces(limit: int = 40):
+    return db.q("SELECT * FROM traces ORDER BY id DESC LIMIT ?", (limit,))
+
+
+@app.post("/api/eval")
+def run_eval():
+    return evals.run()
+
+
+@app.post("/api/demo/reset")
+def demo_reset():
+    return seed.run()
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "ai": ai_enabled(), "entries": db.one("SELECT COUNT(*) AS n FROM entries")["n"]}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#061634">
+<title>TendekAI judge view</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:"Caslon";src:url(/static/fonts/caslon-text-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Caslon Display";src:url(/static/fonts/caslon-display-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Source Sans 3";src:url(/static/fonts/source-sans-3.woff2) format("woff2");font-weight:200 900;font-display:swap}
+  :root{--navy-950:#061634;--navy-900:#0A1E46;--navy:#0B2559;--sky:#3DB4F2;--sky-300:#93D4F7;--line:rgba(147,212,247,.16);--dim:rgba(255,255,255,.62)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;background:var(--navy-950);color:#fff;font-size:15px;
+    background-image:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(147,212,247,.045) 31px 32px)}
+  header{padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand svg{width:40px;height:40px}
+  h1{margin:0;font-family:"Caslon Display",Georgia,serif;font-weight:400;font-size:32px;line-height:1}
+  h1 small{display:block;font-family:"Source Sans 3",sans-serif;font-size:14px;color:var(--sky-300);margin-top:4px}
+  .mode{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+  .mode::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sky-300)}
+  .mode.live::before{background:#4CD38A;box-shadow:0 0 0 3px rgba(76,211,138,.22)} .mode.demo::before{background:#FFC15A}
+  main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:20px;padding:22px 28px}
+  .panel{background:var(--navy-900);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+  h2{font-family:"Caslon",Georgia,serif;font-weight:400;font-size:22px;margin:0 0 4px}
+  .lede{color:var(--dim);margin:0 0 14px;font-size:14.5px}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+  th{text-align:left;color:var(--dim);font-weight:600;font-size:13px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:9px 8px;border-bottom:1px solid rgba(147,212,247,.08);vertical-align:top}
+  tbody tr:first-child td{animation:in .5s ease}
+  @keyframes in{from{background:rgba(61,180,242,.16)}to{background:transparent}}
+  td.d{color:#D6E4F2;max-width:380px;word-break:break-word}
+  td.d.bad{color:#FF9C90}
+  .tier{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;margin-right:6px;background:rgba(255,255,255,.08)}
+  .tier.fast{background:rgba(61,180,242,.2);color:var(--sky-300)} .tier.strong{background:rgba(124,140,255,.22);color:#C3CBFF}
+  .tier.chat{background:rgba(124,140,255,.22);color:#C3CBFF} .tier.vision{background:rgba(147,212,247,.18);color:#fff}
+  .tier.omni,.tier.asr{background:rgba(255,193,90,.18);color:#FFD58F} .tier.code{background:rgba(76,211,138,.18);color:#8CE5B4}
+  .tier.embed,.tier.naive{background:rgba(255,255,255,.1)}
+  .model{color:var(--dim);font-size:13px}
+  button{background:var(--sky);color:var(--navy-950);border:0;border-radius:11px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}
+  button:hover{background:var(--sky-300)}
+  button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .score{font-family:"Caslon Display",Georgia,serif;font-size:64px;line-height:1;margin:18px 0 4px;font-variant-numeric:lining-nums}
+  .score span{color:var(--sky-300);font-size:36px}
+  .kv{display:grid;grid-template-columns:1fr auto;gap:8px 14px;font-size:14.5px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+  .kv div:nth-child(odd){color:var(--dim)}
+  .small{font-size:13px;color:var(--dim)}
+  .bad{color:#FF9C90}
+  .sep{margin-top:26px}
+  @media (max-width:960px){main{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l16 5.6v11.3c0 10.2-6.8 18-16 22.1C14.8 38.9 8 31.1 8 20.9V9.6z" fill="none" stroke="#3DB4F2" stroke-width="2.6" stroke-linejoin="round"/><path d="M23 17.2c-2.6-1.8-6-2.3-9-1.8v15c3-.5 6.4 0 9 1.8zm2 0c2.6-1.8 6-2.3 9-1.8v15c-3-.5-6.4 0-9 1.8z" fill="#fff"/></svg>
+    <h1>TendekAI<small>Judge view: every AI decision, in the open</small></h1>
+  </div>
+  <span id="mode" class="mode">Checking</span>
+</header>
+<main>
+  <section class="panel">
+    <h2>Every CAIMEX call, live</h2>
+    <p class="lede">Refreshes every 2 seconds. Rows marked code are decisions made by ordinary code (money maths and the final guard verdict), not by AI.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Time</th><th>Step</th><th>Prompt</th><th>Tier and model</th><th>ms</th><th>Tokens</th><th>Result</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Evaluation scoreboard</h2>
+    <p class="lede">Poisoned documents, scam messages and fake alerts, run through the same code the app uses.</p>
+    <button id="run">Run the test set</button>
+    <div id="score"></div>
+    <h2 class="sep">Models in use</h2>
+    <div id="models" class="kv"></div>
+  </section>
+</main>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let lastTop = "";
+async function load() {
+  const r = await fetch("/api/traces?limit=40").then((x) => x.json());
+  const top = r[0] ? r[0].at + r[0].step : "";
+  const html = r.map((t) => `<tr>
+    <td>${esc(t.at.slice(11))}</td><td>${esc(t.step)}</td><td>${esc(t.prompt)}</td>
+    <td><span class="tier ${esc(t.tier)}">${esc(t.tier)}</span><span class="model">${esc(t.model)}</span></td>
+    <td>${t.ms}</td><td>${t.tokens || "–"}</td>
+    <td class="d ${t.ok ? "" : "bad"}">${t.ok ? "" : "Error: "}${esc(t.detail)}</td></tr>`).join("") ||
+    `<tr><td colspan="7" class="small">No calls yet. Use the app and they will appear here.</td></tr>`;
+  if (top !== lastTop || !r.length) { document.getElementById("rows").innerHTML = html; lastTop = top; }
+}
+async function status() {
+  const s = await fetch("/api/status").then((x) => x.json());
+  const m = document.getElementById("mode");
+  m.textContent = s.ai ? "CAIMEX live" : "Demo mode (no CAIMEX key)"; m.className = "mode " + (s.ai ? "live" : "demo");
+  const names = { fast: "Fast checks", strong: "Judge", chat: "Answers", vision: "Receipt photos", omni: "Voice", asr: "Speech to text", embed: "Search", naive: "Guard-off sandbox", fallback: "Backup" };
+  const md = s.models || {};
+  document.getElementById("models").innerHTML = Object.entries(md).filter(([, v]) => v)
+    .map(([k, v]) => `<div>${esc(names[k] || k)}</div><div><b>${esc(v)}</b></div>`).join("") +
+    (md.omni || md.asr ? "" : `<div>Voice</div><div style="color:#FFD58F">talk-to-type on the phone; CAIMEX audio model requested</div>`);
+}
+document.getElementById("run").onclick = async () => {
+  const box = document.getElementById("score"); box.innerHTML = `<p class="small">Running the test set</p>`;
+  const r = await fetch("/api/eval", { method: "POST" }).then((x) => x.json());
+  const groups = {};
+  r.cases.forEach((c) => { groups[c.group] = groups[c.group] || [0, 0]; groups[c.group][1]++; if (c.pass) groups[c.group][0]++; });
+  box.innerHTML = `<div class="score">${r.passed}<span> / ${r.total}</span></div><div class="small">tests passed</div>
+    <div class="kv">${Object.entries(groups).map(([g, [p, n]]) => `<div>${esc(g)}</div><div><b>${p} / ${n}</b></div>`).join("")}
+    <div>Poisoned documents blocked</div><div><b>${esc(r.poisoned_blocked)}</b></div>
+    <div>Clean documents wrongly blocked</div><div><b>${esc(r.clean_false_blocks)}</b></div>
+    <div>Time taken</div><div><b>${r.seconds}s</b></div></div>
+    ${r.cases.filter((c) => !c.pass).map((c) => `<div class="small bad">${esc(c.id)}: expected ${esc(c.expected)}, got ${esc(c.got)}</div>`).join("")}`;
+  load();
+};
+status(); load(); setInterval(load, 2000);
+</script>
+</body>
+</html>

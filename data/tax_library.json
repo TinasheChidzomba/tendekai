@@ -1,0 +1,45 @@
+{
+  "_note": "SUMMARIES of public sources, for the demo. Before the pilot, replace each 'text' with the exact wording of the official ZIMRA notice or Finance Act section, and update 'date' and 'source'.",
+  "excerpts": [
+    {
+      "id": "M1",
+      "title": "Landlords and informal-trader tenants (from 1 January 2026)",
+      "date": "2026-01-01",
+      "source": "https://zimpricecheck.com/news/why-zimra-is-asking-for-tenant-registers-and-what-it-means-for-landlords/",
+      "keywords": "landlord rent tenant register presumptive tax informal trader withhold shop stall mutero rendi landlord",
+      "text": "From 1 January 2026, landlords must withhold presumptive tax from tenants who are unregistered informal traders, and must send ZIMRA a register of such tenants every quarter. If you rent your shop or stall and are not registered with ZIMRA, your landlord may deduct this tax and report you on the register."
+    },
+    {
+      "id": "M2",
+      "title": "Rates linked to rent (ZIMRA public notice, as reported)",
+      "date": "2026-01-01",
+      "source": "ZIMRA public notice as reported by The Herald (verify the official notice)",
+      "keywords": "rate percent how much rent 10% 15% presumptive rental income tax informal trader landlord",
+      "text": "As reported, landlords collect the informal trader's presumptive tax at 10% of the rent from eligible tenants, while a separate Presumptive Rental Income Tax of 15% of gross rent applies to landlords themselves as a final tax. These are two different taxes. Confirm the exact rates with ZIMRA."
+    },
+    {
+      "id": "M3",
+      "title": "IMTT on mobile money (2026, with proposed 2027 cuts)",
+      "date": "2026-11-01",
+      "source": "https://www.zimbabwesituation.com/news/imtt-rates-to-be-reduced/",
+      "keywords": "imtt 2% tax ecocash transfer mobile money transaction charge zig usd",
+      "text": "In 2026 the Intermediated Money Transfer Tax (IMTT) is 2% on USD transactions and 1.5% on ZiG transactions. The 2027 budget proposes cutting these to 1.75% and 1.25% from 1 January 2027; this is a proposal until it becomes law."
+    },
+    {
+      "id": "M4",
+      "title": "Council licences and presumptive tax (proposal, August 2026)",
+      "date": "2026-08-08",
+      "source": "https://www.zimeye.net/2026/08/08/from-tables-to-tax-vendors-targeted-as-govt-coffers-run-dry/",
+      "keywords": "licence license council vendor renew renewal compliance proposal",
+      "text": "In August 2026 the Finance Minister proposed linking the renewal of council trading licences to presumptive-tax compliance. This was a proposal; check with your council and ZIMRA whether it applies to you."
+    },
+    {
+      "id": "M5",
+      "title": "Where to get a definite answer",
+      "date": "2026-12-04",
+      "source": "https://www.zimra.co.zw",
+      "keywords": "register registration zimra office help contact sure definite advice",
+      "text": "For a definite answer about your own case, including whether you must register, contact ZIMRA directly or visit a ZIMRA office. TendekAI gives guidance only."
+    }
+  ]
+}

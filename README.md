@@ -1,0 +1,162 @@
+# TendekAI: start here
+
+**Honest books. Honest money. Get bankable.**
+An AI bookkeeper for Zimbabwe's informal traders, built on **CAIMEX**, with two shields:
+**Chenjera** (catches fake payments and scams) and **Chengeta** (blocks hidden instructions before the AI reads a document).
+
+The app runs in two modes:
+- **Demo mode**, with no CAIMEX key. Everything works on sample data, using rules instead of AI. Use it to practise, and as a backup if the internet fails on demo day.
+- **CAIMEX live**, once your key is in the `.env` file. Every AI step then goes through CAIMEX.
+
+---
+
+## Step A: Run it on your laptop (about 3 minutes)
+
+1. Unzip the folder somewhere easy, for example `Documents\tendekai`.
+2. Double-click **`run.bat`**.
+   - If Windows says *"Windows protected your PC"*, click **More info**, then **Run anyway**. It's your own file.
+   - The first time, it installs things. Wait until you see `Uvicorn running on http://0.0.0.0:8000`.
+3. Your browser opens **http://localhost:8000**. At the top you'll see **"Demo mode"**.
+4. To stop the app, click the black window and press **Ctrl + C**.
+
+If you see "Python was not found", install Python from python.org and **tick "Add python.exe to PATH"**.
+
+---
+
+## Step B: Try the demo (5 minutes)
+
+On the **Bhuku** tab, open **"Demo samples"** at the bottom and click a sample to put it in the box, then press the send arrow:
+
+| Click this sample | What you should see |
+|---|---|
+| Shona sale note | A **Self-reported** sale of $14.00 |
+| FAKE alert 09:40 · +$40 | **Not in your wallet**: the balance should be 106.00, not 95.00 |
+| Alert 10:05 · +$5 | **Verified**, plus a **Never arrived** card for the fake $40 |
+| Poisoned supplier invoice | **Chengeta · Blocked**: hidden instruction asking for your PIN |
+| Clean supplier invoice | **Safe**, and the $47.00 purchase is recorded as a **Document** |
+
+Then try:
+- The 📎 button: upload `demo/sample_poisoned_invoice.pdf`. The hidden line is **white, tiny text** you can't see in the PDF, and Chengeta still finds it.
+- **Check** tab: paste the poisoned invoice and press **Guard OFF vs ON**.
+- **Books** tab: true profit, verified share, and the fake $40 shown as *not counted*.
+- **Mutero** tab: tap "Ndinofanira kubhadhara mutero here?".
+- **Passport** tab: share with "Sample MFI", open the lender view, then **Revoke** it.
+- **SN / ND / EN** at the top switches the language.
+- **http://localhost:8000/judge** is the judge view. Press **Run the test set** to see the scoreboard.
+
+To start fresh: **Passport tab → Reset demo data**.
+
+---
+
+## Step C: Connect CAIMEX (10 minutes)
+
+1. Open the file **`.env`** with Notepad. It appears after the first run; if you can't see it, copy `.env.example` and rename the copy to `.env`.
+2. After `CAIMEX_API_KEY=`, paste your key (no spaces, no quotes). Save.
+3. Double-click **`check_caimex.bat`**. It shows:
+   - the list of models CAIMEX offers,
+   - whether each model name in your `.env` exists (**OK** or **NOT FOUND**),
+   - a test answer from the fast model.
+4. If any model says **NOT FOUND**, copy a similar name from the list into `.env`:
+   - `MODEL_FAST`: a fast chat model that returns JSON well.
+   - `MODEL_STRONG`: a stronger model for the Chengeta judge (C4).
+   - `MODEL_OMNI`: a model that understands **audio and images** (for voice notes and receipt photos).
+   - `MODEL_EMBED`: an embedding model (for example `bge-m3`).
+5. Close the black window, then double-click `run.bat` again. The top of the app now says **"CAIMEX live"**.
+
+🔒 **Never send the `.env` file to anyone and never upload it to GitHub.** It contains your key.
+
+---
+
+## Step D: Get the "Guard OFF vs ON" moment ready
+
+Guard OFF sends the poisoned invoice straight to a plain assistant, as an unprotected app would. Some models resist the trick and some fall for it. Try it on the **Check** tab. If the assistant doesn't ask for a PIN, set `MODEL_NAIVE=` in `.env` to a different (usually smaller) model and try again.
+Be honest with the judges: *"This is a sandbox showing what happens without a guard."* Guard OFF only exists while `SANDBOX=on`.
+
+---
+
+## Step E: Put the code on GitHub (so all three of you can work on it)
+
+**Easiest way (website):**
+1. On github.com, click **New repository**, name it `tendekai`, choose **Private**, then **Create**.
+2. Click **uploading an existing file**.
+3. Drag in every file and folder **except** `.env`, the `.venv` folder and anything ending in `.db`.
+4. Click **Commit changes**.
+5. Go to **Settings → Collaborators** and add your two teammates.
+
+**With Git commands** (in the VS Code terminal, inside the folder). `.gitignore` already keeps `.env` out:
+```
+git init
+git add .
+git commit -m "TendekAI first version"
+git branch -M main
+git remote add origin https://github.com/YOUR-NAME/tendekai.git
+git push -u origin main
+```
+
+---
+
+## Step F: Put it online so judges can use it on a phone
+
+Voice notes need an **https://** link on phones, so put it online:
+1. Go to **render.com** and sign up with your GitHub account.
+2. Click **New → Blueprint**, then pick your `tendekai` repository. Render reads `render.yaml`.
+3. When asked, paste your **CAIMEX_API_KEY**. Click **Apply** or **Deploy**.
+4. After a few minutes you get a link like `https://tendekai.onrender.com`. Open it on your phone and use **Add to Home screen**.
+5. Put the link in Devpost under **"Try it out"**.
+
+Notes: the free plan sleeps when nobody uses it, so open the link a minute before you demo. The data resets to the sample data when it restarts, which is fine for a demo.
+
+---
+
+## Step G: What each person does next
+
+| Who | Task | Where in the code |
+|---|---|---|
+| Tinashe | Check the alert parser against **real** EcoCash SMS wording (remove names and numbers first) and adjust if needed | `app/ledger.py` (the `RE_...` lines) and `data/samples.json` |
+| Tinashe | Replace the tax summaries with the exact official ZIMRA / Finance Act wording, with dates | `data/tax_library.json` |
+| Developer 2 | Pick the CAIMEX models, test every prompt, grow the test set towards 80 cases | `.env`, `app/prompts.py`, `app/evals.py` |
+| Developer 3 | Record the 4-minute demo video, take screenshots, polish the screens | `static/` |
+| Everyone | Have a native speaker check the Shona and Ndebele wording | `app/messages.py`, `static/app.js` (I18N) |
+
+---
+
+## If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| "Python was not found" | Reinstall Python and tick **Add python.exe to PATH** |
+| Browser shows "can't reach this page" | Wait for `Uvicorn running` in the black window, then refresh |
+| Top says "Demo mode" after adding the key | Check `.env` was saved as `.env`, not `.env.txt`, then restart `run.bat` |
+| check_caimex says **certificate** or **SSL** error | Don't switch security off. Ask on the hackathon Discord; you can set `CAIMEX_CA_BUNDLE` to a certificate file they give you |
+| Microphone does nothing | Allow microphone access. On a phone, use the https Render link, not `http://192...` |
+| Something is broken on demo day | Set `DEMO_MODE=on` in `.env` and restart. The app works offline on sample data |
+
+Tests: in the VS Code terminal, run `.venv\Scripts\python -m pytest -q`. All tests should pass.
+
+---
+
+## Rules we follow
+
+- **Built on CAIMEX**: all AI calls go through CAIMEX, and the judge view shows each one.
+- **Sample data only** in demos; phone numbers are masked.
+- **No passwords or keys** in code, slides or prompts. The key lives only in `.env`.
+- Personal details are **redacted** before any AI call. Pasted documents are **not stored**. The AI **cannot pay, share data or ask for a PIN**.
+- **Credit the AI tools you used** on Devpost: Claude (Anthropic) helped with the research, documents and code.
+
+## Map of the code
+
+```
+app/main.py       the web server and every button's endpoint
+app/ledger.py     money engine: alert parser, balance chain, double-entry, true profit, passport numbers
+app/chengeta.py   the guard (rules -> C3 scan -> C4 judge)
+app/chenjera.py   scam checks
+app/mutero.py     tax answers from data/tax_library.json
+app/passport.py   credit passport and consent (share, view log, revoke)
+app/caimex.py     talking to CAIMEX (timeouts, retry, fallback, judge-view traces)
+app/prompts.py    the eight prompts P1-P8
+app/messages.py   everything the app says, in English, Shona and Ndebele
+app/evals.py      the test set behind the judge-view scoreboard
+static/           the phone screens, judge view and lender view
+data/             sample alerts, tariffs and the tax library
+demo/             poisoned and clean invoice PDFs for the demo
+```
