@@ -6,29 +6,47 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import caimex, chengeta, chenjera, db, evals, ledger, mutero, passport, seed
+from . import accounts, caimex, chengeta, chenjera, db, evals, ledger, mutero, passport, pop, seed, statements, tenant
 from .config import MODEL_FALLBACK, MODELS, ROOT, SANDBOX, ai_enabled
 from .messages import T, fmt, money
 from .prompts import P1_HEAR, P2_SEE, P5_EXTRACT, VERSIONS
 from .redact import mask_pins, redact
 
 STATIC = ROOT / "static"
-app = FastAPI(title="TendekAI", version="1.0")
+app = FastAPI(title="TendekAI", version="2.0")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.add_middleware(tenant.TenantMiddleware)
+
+
+def _version() -> str:
+    try:
+        head = (ROOT / ".git" / "HEAD").read_text().strip()
+        if head.startswith("ref:"):
+            return (ROOT / ".git" / head[5:]).read_text().strip()[:7]
+        return head[:7]
+    except Exception:
+        return "local"
+
+
+VERSION = _version()
 
 LANGS = ("en", "sn", "nd")
 
 
 @app.on_event("startup")
 def _startup():
-    db.conn()
-    if not db.one("SELECT id FROM entries LIMIT 1"):
-        seed.run()                       # first run: load sample data
+    tok = db.use(accounts.tenant_path(0))  # the public demo shop
+    try:
+        db.conn()
+        if not db.one("SELECT id FROM entries LIMIT 1"):
+            seed.run()                   # first run: load sample data
+    finally:
+        db.reset_use(tok)
 
 
 # ------------------------------------------------------------------ pages
@@ -113,6 +131,18 @@ def _post_note(e: dict, verification: str, source: str, lang: str) -> dict:
             "amount": entry["amount"], "desc": desc, "message": fmt(T[key], desc=desc, amt=money(entry["amount"]))[lang]}
 
 
+def _payment_card(r: dict, lang: str, save: bool = True) -> dict:
+    a = r.get("alert", {})
+    msg = r["message"][lang] if isinstance(r["message"], dict) else r["message"]
+    if not save and r["status"] not in ("OTHER_OK", "OTHER_WARN", "OTHER_FAKE"):
+        msg += T["CHECK_ONLY"][lang]
+    return {"type": "payment", "status": r["status"], "amount": a.get("amount"), "currency": a.get("currency"),
+            "counterparty": a.get("counterparty"), "direction": a.get("direction"), "rail": a.get("channel"),
+            "message": msg, "expected": r.get("expected"), "stated": a.get("stated_balance"),
+            "entry_id": r.get("entry_id"), "scope": r.get("scope"),
+            "flags": [x[1] for x in ((r.get("flags") or {}).get("proof", []) + (r.get("flags") or {}).get("warn", []))]}
+
+
 def handle_text(text: str, lang: str, source: str = "typed") -> dict:
     lang = _lang(lang)
     cards = []
@@ -125,13 +155,9 @@ def handle_text(text: str, lang: str, source: str = "typed") -> dict:
     if ledger.looks_like_alert(text):
         r = ledger.process_alert(text)
         if r["status"] != "NOT_ALERT":
-            a = r.get("alert", {})
-            cards.append({"type": "payment", "status": r["status"], "amount": a.get("amount"),
-                          "counterparty": a.get("counterparty"), "direction": a.get("direction"),
-                          "message": r["message"][lang], "expected": r.get("expected"),
-                          "stated": a.get("stated_balance")})
+            cards.append(_payment_card(r, lang))
             for res in r.get("resolved", []):
-                cards.append({"type": "resolved", "message": res["message"][lang]})
+                cards.append({"type": "resolved", "kind": res.get("kind", "pop"), "message": res["message"][lang]})
             return {"route": "alert", "cards": cards}
 
     # 2) a long paste -> it's a document: Chengeta checks it first
@@ -157,12 +183,96 @@ def handle_text(text: str, lang: str, source: str = "typed") -> dict:
 # ------------------------------------------------------------------ API
 @app.get("/api/status")
 def status():
-    return {"ai": ai_enabled(), "sandbox": SANDBOX, "models": {**MODELS, "fallback": MODEL_FALLBACK}, "prompt_versions": VERSIONS}
+    return {"ai": ai_enabled(), "sandbox": SANDBOX, "models": {**MODELS, "fallback": MODEL_FALLBACK},
+            "prompt_versions": VERSIONS, "version": VERSION, "demo": tenant.is_demo()}
+
+
+# ------------------------------------------------------------------ accounts
+class SignupReq(BaseModel):
+    name: str
+    phone: str
+    password: str
+    business_name: str
+    btype: str = "other"
+    town: str = ""
+    lang: str = "en"
+
+
+class LoginReq(BaseModel):
+    phone: str
+    password: str
+
+
+def _set_cookie(resp: Response, request: Request, token: str):
+    resp.set_cookie(tenant.COOKIE, token, max_age=accounts.SESSION_DAYS * 86400, httponly=True, samesite="lax",
+                    secure=request.url.scheme == "https", path="/")
+
+
+@app.post("/api/auth/signup")
+def signup(req: SignupReq, request: Request, response: Response):
+    try:
+        token, info = accounts.signup(req.name, req.phone, req.password,
+                                      {"name": req.business_name, "btype": req.btype, "town": req.town, "lang": req.lang})
+    except accounts.AuthError as e:
+        raise HTTPException(400, str(e))
+    _set_cookie(response, request, token)
+    return info
+
+
+@app.post("/api/auth/login")
+def login(req: LoginReq, request: Request, response: Response):
+    try:
+        token, info = accounts.login(req.phone, req.password)
+    except accounts.AuthError as e:
+        raise HTTPException(400, str(e))
+    _set_cookie(response, request, token)
+    return info
+
+
+@app.post("/api/auth/logout")
+def logout(response: Response):
+    accounts.logout(tenant.current().get("token"))
+    response.delete_cookie(tenant.COOKIE, path="/")
+    return {"ok": True}
+
+
+@app.get("/api/me")
+def me():
+    c = tenant.current()
+    return {"demo": c["demo"], "user": c["user"], "business": c["business"], "rails": accounts.RAILS,
+            "btypes": accounts.BTYPES}
+
+
+class BusinessReq(BaseModel):
+    name: str | None = None
+    btype: str | None = None
+    town: str | None = None
+    currency: str | None = None
+    lang: str | None = None
+    settings: dict | None = None
+    opening_balance: float | None = None
+    opening_rail: str = "ecocash"
+
+
+@app.put("/api/me/business")
+def update_business(req: BusinessReq):
+    c = tenant.current()
+    if c["demo"]:
+        raise HTTPException(403, "The demo shop's settings can't be changed. Create your own account to set up your business.")
+    try:
+        b = accounts.update_business(c["business"]["id"], c["user"]["id"], req.model_dump())
+    except accounts.AuthError as e:
+        raise HTTPException(400, str(e))
+    if req.opening_balance is not None and req.opening_balance >= 0:
+        ledger.anchor(b["currency"], float(req.opening_balance), req.opening_rail if req.opening_rail in accounts.RAILS else "ecocash")
+    return {"business": b}
 
 
 @app.get("/api/samples")
 def samples():
-    return json.loads((ROOT / "data" / "samples.json").read_text(encoding="utf-8"))
+    from datetime import date
+    raw = (ROOT / "data" / "samples.json").read_text(encoding="utf-8")
+    return json.loads(raw.replace("{today}", date.today().strftime("%d/%m/%Y")))
 
 
 @app.post("/api/message")
@@ -231,6 +341,101 @@ async def upload(file: UploadFile = File(...), lang: str = Form("en")):
     return {"route": "upload", "cards": cards}
 
 
+class CheckReq(BaseModel):
+    text: str
+    mode: str = "mine"          # mine | other
+    save: bool = False
+    lang: str = "en"
+
+
+@app.post("/api/check/payment")
+def check_payment(req: CheckReq):
+    lang = _lang(req.lang)
+    masked, _ = mask_pins(req.text)
+    if not ledger.looks_like_alert(masked):
+        return {"cards": [{"type": "info", "message": "That doesn't look like a payment message. Paste the whole SMS, including the amount and balance."}]}
+    if req.mode == "other":
+        r = ledger.check_other(masked)
+        return {"cards": [_payment_card(r, lang, save=False)]}
+    r = ledger.process_alert(masked, save=req.save)
+    cards = [_payment_card(r, lang, save=req.save)]
+    for res in r.get("resolved", []):
+        cards.append({"type": "resolved", "kind": res.get("kind", "pop"), "message": res["message"][lang]})
+    return {"cards": cards}
+
+
+@app.post("/api/pop")
+async def check_pop(file: UploadFile | None = File(None), text: str = Form(""), lang: str = Form("en"),
+                    save: bool = Form(True)):
+    lang = _lang(lang)
+    image, cards = None, []
+    if file is not None:
+        data = await file.read()
+        name = (file.filename or "").lower()
+        if name.endswith(".pdf"):
+            from pypdf import PdfReader
+            text = "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(data)).pages)
+        elif name.endswith((".png", ".jpg", ".jpeg", ".webp")):
+            if not ai_enabled():
+                return {"cards": [{"type": "info", "message": "Reading POP screenshots needs CAIMEX. Paste the POP text instead."}]}
+            image = data
+        else:
+            text = data.decode("utf-8", errors="ignore")
+    text, _ = mask_pins(text or "")
+    if image is None:
+        if not text.strip():
+            return {"cards": [{"type": "info", "message": "Add a POP screenshot or PDF, or paste its text."}]}
+        g = chengeta.check(text + ("\n" if "\n" not in text else ""))
+        if g["verdict"] != "SAFE":
+            cards.append({"type": "guard", "verdict": g["verdict"], "reason": g["reason_code"], "decided_by": g["decided_by"],
+                          "message": g["explanation"][lang], "explanation": g["explanation"], "findings": g["findings"]})
+            if g["verdict"] == "BLOCK":
+                return {"cards": cards}
+    try:
+        fields = pop.extract(text=text, image=image, mime=(file.content_type if file is not None else None) or "image/jpeg")
+    except Exception as e:
+        msg = ("Reading screenshots needs a vision model on CAIMEX. Paste the POP text instead."
+               if "NO_VISION_MODEL" in str(e) else "Couldn't read that POP. Try a clearer screenshot, a PDF, or paste the text.")
+        return {"cards": [{"type": "info", "message": msg}]}
+    cards.append(pop.check(fields, lang, save=save))
+    return {"cards": cards}
+
+
+@app.post("/api/statement")
+async def import_statement(file: UploadFile = File(...), rail: str = Form("ecocash"), currency: str = Form("USD"),
+                           lang: str = Form("en")):
+    data = await file.read()
+    if len(data) > 5_000_000:
+        raise HTTPException(413, "That file is too big. Statements up to 5 MB.")
+    rows, how = statements.read_file(file.filename or "", data)
+    if not rows:
+        return {"rows": 0, "message": "No transactions found in that file. Upload the CSV or PDF statement from EcoCash or your bank."}
+    r = statements.reconcile(rows, rail, currency if currency in ("USD", "ZWG") else "USD", file.filename or "")
+    r["message"] = r["message"][_lang(lang)]
+    r["notes"] = [n[_lang(lang)] for n in r["notes"]]
+    r["read_by"] = how
+    return r
+
+
+@app.get("/api/samples/statement.csv")
+def sample_statement():
+    return PlainTextResponse(statements.sample_csv(), media_type="text/csv",
+                             headers={"Content-Disposition": "attachment; filename=sample_ecocash_statement.csv"})
+
+
+class ScopeReq(BaseModel):
+    scope: str
+    remember: bool = False
+
+
+@app.post("/api/entries/{eid}/scope")
+def entry_scope(eid: int, req: ScopeReq):
+    try:
+        return ledger.set_scope(eid, req.scope, req.remember)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 class GuardReq(BaseModel):
     text: str
     lang: str = "en"
@@ -275,7 +480,8 @@ class AnchorReq(BaseModel):
 @app.post("/api/wallet/anchor")
 def wallet_anchor(a: AnchorReq):
     r = ledger.anchor(a.currency, a.balance)
-    return {"balance": r["balance"], "confirmed": [c[_lang(a.lang)] for c in r["confirmed"]]}
+    return {"balance": r["balance"], "confirmed": [c[_lang(a.lang)] for c in r["confirmed"]],
+            "never": [c[_lang(a.lang)] for c in r.get("never", [])]}
 
 
 @app.get("/api/books")
@@ -321,7 +527,11 @@ def revoke(cid: int):
 
 @app.get("/api/lender/{token}")
 def lender(token: str):
-    p, err = passport.lender_view(token)
+    tok = db.use(tenant.path_for_token(token))
+    try:
+        p, err = passport.lender_view(token)
+    finally:
+        db.reset_use(tok)
     if err:
         return JSONResponse({"error": err}, status_code=403)
     return p
@@ -339,6 +549,8 @@ def run_eval():
 
 @app.post("/api/demo/reset")
 def demo_reset():
+    if not tenant.is_demo():
+        raise HTTPException(403, "Reset only works in the demo shop. Your own books are never wiped.")
     return seed.run()
 
 

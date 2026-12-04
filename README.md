@@ -10,6 +10,25 @@ The app runs in two modes:
 
 ---
 
+## What's new in version 2
+
+- **No false alarms.** A payment message is called fake only with proof (impossible balance, a reused approval code,
+  a later alert or the trader's real balance showing it never arrived, or a statement). Anything else is amber,
+  "not confirmed yet", with a one-tap "I checked my balance". The scoreboard tracks "genuine payments called fake" (0).
+- **Check only / someone else's message.** Check any payment SMS without adding it to the books, including a
+  friend's message (standalone checks only, because only the receiver's balance can prove it).
+- **Proof of payment from any channel:** EcoCash, OneMoney, InnBucks, O'mari, Telecash, Mukuru, bank (ZIPIT, RTGS).
+  Read by CAIMEX (P9, vision for screenshots) or rules; checked against the trader's own accounts and earlier
+  references; never counted as money until the matching alert or statement arrives (then matched automatically).
+- **Statement import** (CSV or PDF, EcoCash or bank; CAIMEX P10 as a fallback for unusual layouts). Confirms waiting
+  alerts and POPs, upgrades self-reported entries, proves which alerts never arrived, fills gaps, re-anchors the chain.
+- **Business vs personal.** Each transaction is business, personal or "to sort"; choices are remembered per person.
+  Only business money counts in profit and the Credit Passport.
+- **Accounts.** Sign up with phone + password (PBKDF2-hashed, sessions stored as hashes), business profile, money
+  accounts (only last digits kept) and settings. Each business has its own database file. Without logging in you
+  are in the public demo shop.
+
+
 ## Step A: Run it on your laptop (about 3 minutes)
 
 1. Unzip the folder somewhere easy, for example `Documents\tendekai`.

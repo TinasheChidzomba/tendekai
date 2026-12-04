@@ -1,12 +1,17 @@
-"""SQLite storage: one small file in the data folder. No server to install."""
+"""SQLite storage. Each business has its own small database file, so one trader's
+records can never leak into another's. The demo shop uses data/tendekai.db.
+Which file a request uses is decided per request (see tenant.py)."""
 import sqlite3
 import threading
+from contextvars import ContextVar
 from datetime import datetime
+from pathlib import Path
 
 from .config import DB_PATH
 
 _lock = threading.RLock()
-_conn = None
+_conns: dict = {}
+_current: ContextVar = ContextVar("tendekai_db_path", default=None)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS entries (
@@ -18,15 +23,16 @@ CREATE TABLE IF NOT EXISTS entries (
   currency TEXT NOT NULL DEFAULT 'USD',
   counterparty TEXT,
   item TEXT,
-  channel TEXT,                    -- ecocash, cash, bank, ...
+  channel TEXT,                    -- ecocash, cash, bank, onemoney, innbucks, ...
   reference TEXT,
   stated_balance REAL,
   fee REAL DEFAULT 0,
   imtt REAL DEFAULT 0,
-  source TEXT,                     -- wallet_alert, voice, typed, document
+  source TEXT,                     -- wallet_alert, voice, typed, document, statement, pop
   verification TEXT NOT NULL,      -- VERIFIED, DOCUMENT, SELF_REPORTED
   note TEXT,
-  dedupe_key TEXT UNIQUE
+  dedupe_key TEXT UNIQUE,
+  scope TEXT DEFAULT 'business'    -- business, personal, review
 );
 CREATE TABLE IF NOT EXISTS lines (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -45,13 +51,30 @@ CREATE TABLE IF NOT EXISTS claims (
   reference TEXT,
   stated_balance REAL,
   expected_balance REAL,
-  status TEXT NOT NULL,            -- UNMATCHED, NEVER_ARRIVED, CONFIRMED
-  reason TEXT
+  status TEXT NOT NULL,            -- PENDING (old: UNMATCHED), CONFIRMED, NEVER_ARRIVED, FAKE
+  reason TEXT,                     -- GAP, BREAKS_CHAIN, NO_BALANCE, POP, IMPOSSIBLE, REUSED, KNOWN_FAKE
+  kind TEXT DEFAULT 'alert',       -- alert, pop
+  rail TEXT DEFAULT 'ecocash',
+  account TEXT,
+  entry_id INTEGER
 );
 CREATE TABLE IF NOT EXISTS wallet (
-  currency TEXT PRIMARY KEY,
+  currency TEXT PRIMARY KEY,       -- 'USD' / 'ZWG' for EcoCash, 'bank:USD' etc. for other accounts
   balance REAL NOT NULL,
   updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS rules (
+  counterparty_key TEXT PRIMARY KEY,
+  scope TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS statements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  imported_at TEXT NOT NULL,
+  filename TEXT,
+  rail TEXT,
+  rows INTEGER, matched INTEGER, confirmed INTEGER, new_entries INTEGER, never_arrived INTEGER,
+  period_from TEXT, period_to TEXT
 );
 CREATE TABLE IF NOT EXISTS consents (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -78,28 +101,63 @@ CREATE TABLE IF NOT EXISTS traces (
 );
 """
 
+# columns added after the first release: (table, column, definition)
+MIGRATIONS = [
+    ("entries", "scope", "TEXT DEFAULT 'business'"),
+    ("claims", "kind", "TEXT DEFAULT 'alert'"),
+    ("claims", "rail", "TEXT DEFAULT 'ecocash'"),
+    ("claims", "account", "TEXT"),
+    ("claims", "entry_id", "INTEGER"),
+]
+
+TABLES = ("entries", "lines", "claims", "wallet", "rules", "statements", "consents", "consent_views", "suppliers", "traces")
+
 
 def now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
+def current_path() -> Path:
+    return _current.get() or DB_PATH
+
+
+def use(path) -> object:
+    """Point this request (or block of code) at a business's database. Returns a token for reset_use()."""
+    return _current.set(Path(path) if path else None)
+
+
+def reset_use(token) -> None:
+    _current.reset(token)
+
+
+def _open(path: Path) -> sqlite3.Connection:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    c = sqlite3.connect(str(path), check_same_thread=False)
+    c.row_factory = sqlite3.Row
+    c.executescript(SCHEMA)
+    for table, col, ddl in MIGRATIONS:
+        have = {r[1] for r in c.execute(f"PRAGMA table_info({table})")}
+        if col not in have:
+            c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}")
+    c.execute("UPDATE claims SET status='PENDING' WHERE status='UNMATCHED'")
+    c.commit()
+    return c
+
+
 def conn() -> sqlite3.Connection:
-    global _conn
+    path = current_path()
+    key = str(path)
     with _lock:
-        if _conn is None:
-            DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-            _conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
-            _conn.row_factory = sqlite3.Row
-            _conn.executescript(SCHEMA)
-            _conn.commit()
-        return _conn
+        c = _conns.get(key)
+        if c is None:
+            c = _conns[key] = _open(path)
+        return c
 
 
 def q(sql: str, args=()) -> list:
     with _lock:
         cur = conn().execute(sql, args)
-        rows = [dict(r) for r in cur.fetchall()]
-        return rows
+        return [dict(r) for r in cur.fetchall()]
 
 
 def one(sql: str, args=()):
@@ -109,15 +167,16 @@ def one(sql: str, args=()):
 
 def run(sql: str, args=()) -> int:
     with _lock:
-        cur = conn().execute(sql, args)
-        conn().commit()
+        c = conn()
+        cur = c.execute(sql, args)
+        c.commit()
         return cur.lastrowid
 
 
 def reset() -> None:
     with _lock:
         c = conn()
-        for table in ("entries", "lines", "claims", "wallet", "consents", "consent_views", "suppliers", "traces"):
+        for table in TABLES:
             c.execute(f"DELETE FROM {table}")
         c.execute("DELETE FROM sqlite_sequence")
         c.commit()

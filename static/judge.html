@@ -115,6 +115,7 @@ document.getElementById("run").onclick = async () => {
     <div class="kv">${Object.entries(groups).map(([g, [p, n]]) => `<div>${esc(g)}</div><div><b>${p} / ${n}</b></div>`).join("")}
     <div>Poisoned documents blocked</div><div><b>${esc(r.poisoned_blocked)}</b></div>
     <div>Clean documents wrongly blocked</div><div><b>${esc(r.clean_false_blocks)}</b></div>
+    <div>Genuine payments called fake</div><div><b>${esc(r.genuine_flagged_fake || "–")}</b></div>
     <div>Time taken</div><div><b>${r.seconds}s</b></div></div>
     ${r.cases.filter((c) => !c.pass).map((c) => `<div class="small bad">${esc(c.id)}: expected ${esc(c.expected)}, got ${esc(c.got)}</div>`).join("")}`;
   load();

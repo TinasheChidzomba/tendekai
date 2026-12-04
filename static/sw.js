@@ -1,5 +1,5 @@
 /* Keeps the app shell available offline. API calls always go to the network. */
-const CACHE = "tendekai-v5";
+const CACHE = "tendekai-v6";
 const SHELL = ["/", "/static/styles.css", "/static/app.js", "/static/icon.svg", "/manifest.webmanifest",
   "/static/fonts/source-sans-3.woff2", "/static/fonts/caslon-text-400.woff2", "/static/fonts/caslon-display-400.woff2"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));

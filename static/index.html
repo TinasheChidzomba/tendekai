@@ -29,6 +29,10 @@
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5H5V6h5"/></symbol>
   <symbol id="i-clip" viewBox="0 0 24 24"><path d="M16.5 6.5l-7.8 7.8a2 2 0 102.8 2.8l7.8-7.8a4 4 0 10-5.7-5.7L5.8 11.4a6 6 0 108.5 8.5l6.4-6.4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.4-3.6 4.2-5.3 7.5-5.3s6.1 1.7 7.5 5.3"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-2.2-1.5L13.6 21l-1.6-1.5L10.4 21l-2.2-1.5L6 21z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 15v4.5h14V15"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 018 0v3M5.5 11h13v9h-13z"/></symbol>
 </svg>
 
@@ -41,7 +45,7 @@
     <p class="lede">A bookkeeper in the phone of every tuckshop and market trader in Zimbabwe. It keeps records honest, checks money before it is counted, and turns the book into a record a lender can trust.</p>
     <ul class="parts">
       <li><div class="ic"><svg class="i"><use href="#i-book"/></svg></div><div><b>Bhuku, the book</b><span>Talk, type or forward an EcoCash SMS. Every entry shows where it came from.</span></div></li>
-      <li><div class="ic"><svg class="i"><use href="#i-check"/></svg></div><div><b>Chenjera, the money shield</b><span>Checks payment alerts against the real balance and spots scam messages.</span></div></li>
+      <li><div class="ic"><svg class="i"><use href="#i-check"/></svg></div><div><b>Chenjera, the money shield</b><span>Checks alerts, proofs of payment and statements. Calls a payment fake only with proof, and spots scam messages.</span></div></li>
       <li><div class="ic"><svg class="i"><use href="#i-shield"/></svg></div><div><b>Chengeta, the AI shield</b><span>Reads every document before CAIMEX does and blocks hidden instructions.</span></div></li>
     </ul>
     <div class="run">
@@ -61,7 +65,9 @@
           <button data-lang="sn">SN</button><button data-lang="nd">ND</button><button data-lang="en">EN</button>
         </div>
       </div>
-      <div class="shop"><span>Mai Rudo’s Tuckshop</span><span id="mode" class="mode">Checking</span></div>
+      <div class="shop"><button id="acct-btn" class="acct" type="button" aria-label="Account and settings">
+          <span id="shop-name">Mai Rudo’s Tuckshop</span><span id="acct-tag" class="acct-tag">Demo shop · Log in</span></button>
+        <span id="mode" class="mode">Checking</span></div>
     </header>
 
     <!-- ===================== BHUKU (chat) ===================== -->
@@ -87,13 +93,31 @@
       <section class="card">
         <div class="card-h"><div class="ic"><svg class="i"><use href="#i-wallet"/></svg></div>
           <div><h2 data-i18n="pay_q">Is this payment real?</h2><p class="sub" data-i18n="pay_sub">Paste the EcoCash SMS from your own phone. TendekAI checks it against your balance.</p></div></div>
-        <textarea id="pay-text" rows="3" aria-label="EcoCash SMS"></textarea>
+        <div class="seg small" id="pay-mode">
+          <button data-m="mine" class="on" data-i18n="mode_mine">My wallet</button><button data-m="other" data-i18n="mode_other">Someone else’s</button>
+        </div>
+        <textarea id="pay-text" rows="3" aria-label="Payment message"></textarea>
+        <label class="tick" id="pay-save-row"><input type="checkbox" id="pay-save"><span data-i18n="pay_save">Add it to my books if it checks out</span></label>
         <div class="row"><button class="btn primary" id="pay-check" data-i18n="check">Check</button></div>
         <div id="pay-out"></div>
         <details class="mini"><summary data-i18n="checked_bal">I checked my real balance</summary>
           <div class="row"><input id="anchor-bal" type="number" step="0.01" placeholder="e.g. 71.00" aria-label="Real balance"><button class="btn" id="anchor-btn" data-i18n="save">Save</button></div>
           <div id="anchor-out"></div>
         </details>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><div class="ic"><svg class="i"><use href="#i-receipt"/></svg></div>
+          <div><h2 data-i18n="pop_q">Check a proof of payment</h2><p class="sub" data-i18n="pop_sub">A screenshot, PDF or text from EcoCash, OneMoney, InnBucks, O’mari, Mukuru or a bank (ZIPIT, RTGS). A POP is not money until it shows in your own account.</p></div></div>
+        <div class="chips" id="pop-chips"></div>
+        <textarea id="pop-text" rows="3" aria-label="POP text" data-i18n-ph="pop_ph" placeholder="Paste the POP text, or add a file"></textarea>
+        <div class="row wrap">
+          <label class="btn file-btn"><svg class="i"><use href="#i-upload"/></svg><span id="pop-file-name" data-i18n="pop_file">Add screenshot or PDF</span>
+            <input type="file" id="pop-file" accept="image/*,.pdf,.txt" hidden></label>
+          <button class="btn primary" id="pop-check" data-i18n="pop_btn">Check POP</button>
+        </div>
+        <label class="tick"><input type="checkbox" id="pop-save" checked><span data-i18n="pop_save">Wait for the money and match it automatically</span></label>
+        <div id="pop-out"></div>
       </section>
 
       <section class="card">
@@ -140,6 +164,21 @@
         <div id="b-pending" class="pending"></div>
         <div class="note" id="b-note"></div>
       </section>
+      <section class="card">
+        <div class="card-h"><div class="ic"><svg class="i"><use href="#i-upload"/></svg></div>
+          <div><h2 data-i18n="st_q">Import a statement</h2><p class="sub" data-i18n="st_sub">The strongest proof: a CSV or PDF statement from EcoCash or your bank confirms payments, catches fakes and fills the gaps.</p></div></div>
+        <div class="row wrap">
+          <select id="st-rail" aria-label="Which account">
+            <option value="ecocash">EcoCash</option><option value="bank">Bank</option><option value="onemoney">OneMoney</option>
+            <option value="innbucks">InnBucks</option><option value="omari">O’mari</option><option value="telecash">Telecash</option><option value="mukuru">Mukuru</option>
+          </select>
+          <label class="btn file-btn"><svg class="i"><use href="#i-upload"/></svg><span data-i18n="st_file">Choose CSV or PDF</span>
+            <input type="file" id="st-file" accept=".csv,.pdf,.txt" hidden></label>
+          <button class="btn ghost" id="st-sample" type="button" data-i18n="st_sample">Try the sample statement</button>
+        </div>
+        <div id="st-out"></div>
+      </section>
+      <div id="b-sort" class="sortbar"></div>
       <h3 class="list-h" data-i18n="recent">Recent entries</h3>
       <div id="b-list" class="list"></div>
     </main>
@@ -181,9 +220,18 @@
         <div class="row wrap" style="margin-top:0">
           <a class="btn ghost" href="/judge" target="_blank" rel="noopener" data-i18n="judge">Open judge view</a>
           <button class="btn" id="reset" data-i18n="reset">Reset demo data</button>
+          <button class="btn" id="settings-btn" type="button" data-i18n="settings">Business settings</button>
         </div>
       </section>
     </main>
+
+    <div id="sheet" class="sheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div class="sheet-h"><h2 id="sheet-title">Account</h2><button class="icon-btn" id="sheet-close" type="button" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+        <div id="sheet-body"></div>
+      </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <nav class="tabs" aria-label="Sections">
       <button data-tab="bhuku" class="on"><svg class="i"><use href="#i-book"/></svg><span>Bhuku</span></button>

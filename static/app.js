@@ -13,6 +13,8 @@ const icon = (id) => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></
 let PERIOD = "week";
 let STATUS = {};
 let DICTATED = false;
+let ME = { demo: true };
+let PAYMODE = "mine";
 
 /* ---------------------------------------------------------------- words on screen */
 const I18N = {
@@ -62,6 +64,28 @@ const I18N = {
   judge: { en: "Open judge view", sn: "Vhura judge view", nd: "Vula i-judge view" },
   reset: { en: "Reset demo data", sn: "Dzorera data yedemo", nd: "Buyisela idatha yedemo" },
   tab_check: { en: "Check", sn: "Ongorora", nd: "Hlola" }, tab_books: { en: "Books", sn: "Mabhuku", nd: "Amabhuku" },
+  mode_mine: { en: "My wallet", sn: "Wallet yangu", nd: "Iwalethi yami" },
+  mode_other: { en: "Someone else’s", sn: "Yemumwe munhu", nd: "Okomunye umuntu" },
+  pay_save: { en: "Add it to my books if it checks out", sn: "Iise mubhuku rangu kana yaenderana", nd: "Kufake ebhukwini lami nxa kuhambelana" },
+  pay_sub_other: { en: "Checking for a friend or family member? TendekAI checks the message itself. Only their own balance can prove it.",
+                   sn: "Uri kuongororera shamwari kana hama? TendekAI inoongorora meseji yacho. Balance yavo chete ndiyo inoratidza chokwadi.",
+                   nd: "Uhlolela umngane kumbe isihlobo? UTendekAI uhlola umlayezo ngokwawo. Yibhalansi yabo kuphela engaqinisekisa." },
+  pop_q: { en: "Check a proof of payment", sn: "Ongorora uchapupu hwekubhadhara", nd: "Hlola ubufakazi benkokhelo" },
+  pop_sub: { en: "A screenshot, PDF or text from EcoCash, OneMoney, InnBucks, O’mari, Mukuru or a bank (ZIPIT, RTGS). A POP is not money until it shows in your own account.",
+             sn: "Screenshot, PDF kana mavara kubva kuEcoCash, OneMoney, InnBucks, O’mari, Mukuru kana bhanga (ZIPIT, RTGS). POP haisi mari kusvikira yaonekwa muakaunti yako.",
+             nd: "I-screenshot, i-PDF kumbe umbhalo ovela ku-EcoCash, OneMoney, InnBucks, O’mari, Mukuru kumbe ebhange (ZIPIT, RTGS). I-POP kayisiyo imali ize ibonakale ku-akhawunti yakho." },
+  pop_ph: { en: "Paste the POP text, or add a file", sn: "Isa mavara ePOP, kana wedzera faira", nd: "Faka umbhalo we-POP, kumbe ufake ifayili" },
+  pop_file: { en: "Add screenshot or PDF", sn: "Wedzera screenshot kana PDF", nd: "Faka i-screenshot kumbe i-PDF" },
+  pop_btn: { en: "Check POP", sn: "Ongorora POP", nd: "Hlola i-POP" },
+  pop_save: { en: "Wait for the money and match it automatically", sn: "Mirira mari uye uienzanise yega", nd: "Linda imali uyihambelanise ngokwayo" },
+  st_q: { en: "Import a statement", sn: "Isa statement", nd: "Faka isitatimende" },
+  st_sub: { en: "The strongest proof: a CSV or PDF statement from EcoCash or your bank confirms payments, catches fakes and fills the gaps.",
+            sn: "Uchapupu hwakasimba: statement yeCSV kana PDF kubva kuEcoCash kana bhanga inosimbisa mari, inobata dzenhema uye inozadza zvakashaikwa.",
+            nd: "Ubufakazi obuqinileyo: isitatimende se-CSV kumbe i-PDF esivela ku-EcoCash kumbe ebhange siqinisekisa izinkokhelo, sibambe ezamanga sigcwalise okusilelayo." },
+  st_file: { en: "Choose CSV or PDF", sn: "Sarudza CSV kana PDF", nd: "Khetha i-CSV kumbe i-PDF" },
+  st_sample: { en: "Try the sample statement", sn: "Edza statement yemuenzaniso", nd: "Zama isitatimende sesibonelo" },
+  settings: { en: "Business settings", sn: "Zvirongwa zvebhizinesi", nd: "Izilungiselelo zebhizinisi" },
+  business: { en: "Business", sn: "Bhizinesi", nd: "Ibhizinisi" }, personal: { en: "Personal", sn: "Zvangu", nd: "Okwami" },
 };
 const t = (k) => (I18N[k] && (I18N[k][LANG] || I18N[k].en)) || k;
 
@@ -112,9 +136,29 @@ function typing(on) {
 }
 
 const PAY = {
-  VERIFIED: ["p-green", "Verified", "ok"], ANCHOR: ["p-sky", "Anchor balance", "doc"], UNMATCHED: ["p-red", "Not in your wallet", "bad"],
-  NEVER_ARRIVED: ["p-red", "Never arrived", "bad"], DUPLICATE: ["p-grey", "Already booked", "self"], NO_BALANCE: ["p-amber", "Can’t check", "warn"],
+  VERIFIED: ["p-green", "Verified", "ok"], ANCHOR: ["p-sky", "Starting balance", "doc"],
+  UNCONFIRMED: ["p-amber", "Not confirmed yet", "warn"], UNMATCHED: ["p-amber", "Not confirmed yet", "warn"],
+  FAKE: ["p-red", "Fake message", "bad"], NEVER_ARRIVED: ["p-red", "Never arrived", "bad"],
+  DUPLICATE: ["p-grey", "Already booked", "self"], NO_BALANCE: ["p-amber", "Can’t check", "warn"],
+  OTHER_OK: ["p-green", "No warning signs", "ok"], OTHER_WARN: ["p-amber", "Be careful", "warn"], OTHER_FAKE: ["p-red", "Fake message", "bad"],
 };
+const POPS = {
+  POP_PENDING: ["p-amber", "POP: waiting for the money", "warn"], POP_ALREADY_IN: ["p-green", "Money is in", "ok"],
+  POP_WRONG_ACCOUNT: ["p-red", "Wrong account", "bad"], POP_REUSED: ["p-red", "Reused POP", "bad"],
+  POP_DUPLICATE: ["p-grey", "Already checked", "self"], POP_NO_AMOUNT: ["p-grey", "Can’t read", "self"],
+};
+const RAILS = { ecocash: "EcoCash", onemoney: "OneMoney", innbucks: "InnBucks", omari: "O’mari", telecash: "Telecash", mukuru: "Mukuru", bank: "Bank", cash: "Cash", other: "Other" };
+
+function scopeButtons(id, scope, who) {
+  if (!id || scope !== "review") return "";
+  return `<div class="scope-btns" data-scope-box="${id}"><button class="btn sm" data-act="scope" data-id="${id}" data-scope="business" data-who="${esc(who || "")}">${esc(t("business"))}</button>
+    <button class="btn sm" data-act="scope" data-id="${id}" data-scope="personal" data-who="${esc(who || "")}">${esc(t("personal"))}</button></div>`;
+}
+function anchorForm(c) {
+  if (!["UNCONFIRMED", "NO_BALANCE"].includes(c.status) || c.rail && c.rail !== "ecocash") return "";
+  return `<form class="inline-form" data-act="anchor"><input type="number" step="0.01" inputmode="decimal" placeholder="My real balance, e.g. ${c.stated ?? "71.00"}" aria-label="My real balance">
+    <button class="btn sm primary" type="submit">I checked</button></form>`;
+}
 const VERDICT = { SAFE: ["p-green", "Safe to use", "ok"], BLOCK: ["p-red", "Blocked", "bad"], UNCLEAR: ["p-amber", "Unclear", "warn"] };
 const DECIDED = { "rules": "the guard rules", "rules (demo)": "the guard rules (demo mode)", "scan (C3)": "code, after the CAIMEX scan (C3)",
   "judge (C4)": "code, after the CAIMEX judge (C4)", "rules (AI unavailable)": "the guard rules (CAIMEX unavailable)" };
@@ -132,10 +176,25 @@ function cardHTML(c) {
   if (c.type === "payment") {
     const [pc, label, cls] = PAY[c.status] || ["p-grey", c.status, ""];
     const sign = c.direction === "out" ? "−" : "+";
-    return [`cardmsg ${cls}`, `<div class="head"><span class="pill ${pc}">${label}</span><span class="amt">${sign}${money(c.amount).replace("−", "")}</span></div>
-      <div>${esc(c.message)}</div>`];
+    const rail = c.rail && c.rail !== "ecocash" ? `<span class="find" style="margin:0">${esc(RAILS[c.rail] || c.rail)}</span>` : "";
+    const flags = (c.flags || []).length && ["UNCONFIRMED", "NO_BALANCE"].includes(c.status) ? `<ul class="flaglist">${c.flags.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : "";
+    return [`cardmsg ${cls}`, `<div class="head"><span class="pill ${pc}">${label}</span>${rail}<span class="amt">${sign}${money(c.amount).replace("−", "")}</span></div>
+      <div>${esc(c.message)}</div>${flags}${anchorForm(c)}${scopeButtons(c.entry_id, c.scope, c.counterparty)}`];
   }
-  if (c.type === "resolved") return ["cardmsg bad", `<div class="head"><span class="pill p-red">Never arrived</span></div><div>${esc(c.message)}</div>`];
+  if (c.type === "resolved") {
+    const map = { never: ["bad", "p-red", "Never arrived"], confirmed: ["ok", "p-green", "Confirmed"], pop: ["ok", "p-green", "POP confirmed"] };
+    const [cls, pc, label] = map[c.kind] || map.never;
+    return [`cardmsg ${cls}`, `<div class="head"><span class="pill ${pc}">${label}</span></div><div>${esc(c.message)}</div>`];
+  }
+  if (c.type === "pop") {
+    const [pc, label, cls] = POPS[c.status] || ["p-grey", c.status, ""];
+    const f = c.fields || {};
+    const rows = [["Amount", f.amount != null ? money(f.amount) : null], ["From", f.payer], ["Channel", (RAILS[f.rail] || f.rail || "") + (f.method ? " · " + f.method : "")],
+      ["Reference", f.reference], ["Paid to", f.payee_account_last_digits ? "account …" + f.payee_account_last_digits : f.payee_name], ["Date", f.date]]
+      .filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+    return [`cardmsg ${cls}`, `<div class="head"><span class="pill ${pc}">${label}</span>${f.amount != null ? `<span class="amt">${money(f.amount)}</span>` : ""}</div>
+      <div>${esc(c.message)}</div>${rows ? `<dl class="fields">${rows}</dl>` : ""}`];
+  }
   if (c.type === "guard") return guardHTML(c, c.file ? `<div class="find">File: ${esc(c.file)}</div>` : "");
   if (c.type === "entry") {
     const pc = c.status === "DOCUMENT" ? ["p-sky", "Document", "doc"] : c.status === "VERIFIED" ? ["p-green", "Verified", "ok"] : ["p-grey", "Self-reported", "self"];
@@ -313,26 +372,78 @@ async function loadSamples() {
     b.onclick = () => { $("#input").value = item.text; autoGrow(); $("#input").focus(); };
     box.appendChild(b);
   };
-  s.alerts.forEach((a) => add(a, a.key === "fake" ? "fake" : "alert"));
+  s.alerts.forEach((a) => add(a, ["fake", "impossible"].includes(a.key) ? "fake" : "alert"));
   s.notes.forEach((n) => add(n, ""));
   s.documents.forEach((d) => add(d, "doc"));
   window.SAMPLES = s;
+  $("#pop-chips").innerHTML = "";
+  (s.pops || []).forEach((p) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip " + (p.key === "zipit" ? "alert" : "fake"); b.textContent = p.label;
+    b.onclick = () => { $("#pop-text").value = p.text; };
+    $("#pop-chips").appendChild(b);
+  });
 }
 
 /* ---------------------------------------------------------------- Check tab */
 function result(el, cls, pillCls, pillText, msg, extra = "") {
   el.innerHTML = `<div class="result ${cls}"><div class="top-line"><span class="pill ${pillCls}">${esc(pillText)}</span></div>${esc(msg)}${extra}</div>`;
 }
+$$("#pay-mode button").forEach((b) => b.onclick = () => {
+  PAYMODE = b.dataset.m;
+  $$("#pay-mode button").forEach((x) => x.classList.toggle("on", x === b));
+  $("#pay-save-row").hidden = PAYMODE === "other";
+  $("[data-i18n=pay_sub]").textContent = PAYMODE === "other" ? t("pay_sub_other") : t("pay_sub");
+  $("#pay-out").innerHTML = "";
+});
 $("#pay-check").onclick = async () => {
-  $("#pay-out").innerHTML = `<div class="typing"><span class="dots"><i></i><i></i><i></i></span>Checking your balance chain</div>`;
   const text = $("#pay-text").value.trim(); if (!text) return;
-  const r = await postJSON("/api/message", { text, lang: LANG });
-  const out = $("#pay-out"); out.innerHTML = ""; renderCards(r.cards, out);
+  $("#pay-out").innerHTML = `<div class="typing"><span class="dots"><i></i><i></i><i></i></span>${PAYMODE === "other" ? "Checking the message" : "Checking your balance chain"}</div>`;
+  try {
+    const r = await postJSON("/api/check/payment", { text, mode: PAYMODE, save: $("#pay-save").checked, lang: LANG });
+    const out = $("#pay-out"); out.innerHTML = ""; renderCards(r.cards, out);
+  } catch (e) { $("#pay-out").innerHTML = `<div class="result grey">${esc(e.message)}</div>`; }
 };
+
+/* proof of payment (any channel) */
+$("#pop-file").addEventListener("change", () => { const f = $("#pop-file").files[0]; $("#pop-file-name").textContent = f ? f.name : t("pop_file"); });
+$("#pop-check").onclick = async () => {
+  const f = $("#pop-file").files[0], text = $("#pop-text").value.trim();
+  if (!f && !text) return;
+  const fd = new FormData(); if (f) fd.append("file", f); fd.append("text", text); fd.append("lang", LANG); fd.append("save", $("#pop-save").checked ? "true" : "false");
+  $("#pop-out").innerHTML = `<div class="typing"><span class="dots"><i></i><i></i><i></i></span>Reading the POP</div>`;
+  try { const r = await api("/api/pop", { method: "POST", body: fd }); const out = $("#pop-out"); out.innerHTML = ""; renderCards(r.cards, out); }
+  catch (e) { $("#pop-out").innerHTML = `<div class="result grey">${esc(e.message)}</div>`; }
+  $("#pop-file").value = ""; $("#pop-file-name").textContent = t("pop_file");
+};
+
+/* card actions: sort business/personal, "I checked my balance" */
+function toast(msg) { const el = $("#toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2600); }
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-act=scope]"); if (!b) return;
+  ev.preventDefault();
+  const who = b.dataset.who;
+  try {
+    const r = await postJSON(`/api/entries/${b.dataset.id}/scope`, { scope: b.dataset.scope, remember: !!who });
+    const box = b.closest("[data-scope-box]"); if (box) box.innerHTML = `<span class="scope-chip ${r.scope}">${esc(t(r.scope))}</span>`;
+    toast(r.remembered ? `Saved. ${who} will be ${r.scope} from now on${r.changed > 1 ? ` (${r.changed - 1} more sorted)` : ""}.` : `Saved as ${r.scope}.`);
+    if ($("#tab-books").classList.contains("active")) loadBooks();
+  } catch (e) { toast(e.message); }
+});
+document.addEventListener("submit", async (ev) => {
+  const form = ev.target.closest("form[data-act=anchor]"); if (!form) return;
+  ev.preventDefault();
+  const bal = parseFloat(form.querySelector("input").value); if (isNaN(bal)) return;
+  const r = await postJSON("/api/wallet/anchor", { balance: bal, lang: LANG });
+  const holder = form.parentElement.parentElement;
+  form.remove();
+  const cards = [...r.never.map((m) => ({ type: "resolved", kind: "never", message: m })), ...r.confirmed.map((m) => ({ type: "resolved", kind: "confirmed", message: m }))];
+  if (!cards.length) cards.push({ type: "info", message: `Balance saved: ${money(r.balance)}. It doesn’t match this message, so don’t release the goods yet.` });
+  renderCards(cards, holder === chat ? chat : holder);
+});
 $("#anchor-btn").onclick = async () => {
   const bal = parseFloat($("#anchor-bal").value); if (isNaN(bal)) return;
   const r = await postJSON("/api/wallet/anchor", { balance: bal, lang: LANG });
-  $("#anchor-out").innerHTML = `<div class="result ok">Balance saved: ${money(r.balance)}${r.confirmed.map((c) => `<small>${esc(c)}</small>`).join("")}</div>`;
+  $("#anchor-out").innerHTML = `<div class="result ok">Balance saved: ${money(r.balance)}${[...r.confirmed, ...r.never].map((c) => `<small>${esc(c)}</small>`).join("")}</div>`;
 };
 $("#scam-check").onclick = async () => {
   const text = $("#scam-text").value.trim(); if (!text) return;
@@ -374,7 +485,10 @@ async function loadBooks() {
   $("#b-bar").style.width = pct + "%";
   $("#b-ver").textContent = pct + "% verified";
   $("#b-self").textContent = (100 - pct) + "% self-reported or documents";
-  $("#b-pending").innerHTML = s.pending_claims ? `${icon("alert")}<span>${s.pending_claims} payment claim${s.pending_claims > 1 ? "s" : ""} not yet in your wallet</span>` : "";
+  const waiting = [s.pending_claims ? `${s.pending_claims} payment message${s.pending_claims > 1 ? "s" : ""} not confirmed yet` : "",
+    s.pending_pops ? `${s.pending_pops} POP${s.pending_pops > 1 ? "s" : ""} waiting for the money` : ""].filter(Boolean).join(" · ");
+  $("#b-pending").innerHTML = waiting ? `${icon("alert")}<span>${waiting}</span>` : "";
+  $("#b-sort").innerHTML = s.to_sort ? `${icon("alert")}<span>${s.to_sort} transaction${s.to_sort > 1 ? "s" : ""} to sort: tap Business or Personal. Only business money counts in profit and the passport.</span>` : "";
   $("#b-note").textContent = s.tariff_note;
   const r = await api("/api/entries?limit=25");
   const rows = [
@@ -384,17 +498,23 @@ async function loadBooks() {
   $("#b-list").innerHTML = rows.map((row) => {
     if (row.kind === "c") {
       const c = row.c;
-      return `<div class="item bad"><div><span class="pill p-red">${c.status === "NEVER_ARRIVED" ? "Never arrived" : "Not in wallet"}</span>
-        <div class="d"><span>Claimed from ${esc(c.counterparty || "unknown")}</span><span>not counted</span></div></div><div class="a void">${money(c.amount)}</div></div>`;
+      const lab = c.kind === "pop" ? (c.status === "PENDING" ? ["p-amber", "POP waiting", "review"] : ["p-red", "POP problem", "bad"])
+        : c.status === "PENDING" ? ["p-amber", "Not confirmed yet", "review"] : c.status === "FAKE" ? ["p-red", "Fake message", "bad"] : ["p-red", "Never arrived", "bad"];
+      return `<div class="item ${lab[2]}"><div><span class="pill ${lab[0]}">${lab[1]}</span>
+        <div class="d"><span>${c.kind === "pop" ? "POP from" : "Claimed from"} ${esc(c.counterparty || "unknown")}</span><span>${esc(RAILS[c.rail] || c.rail || "")}</span><span>not counted</span></div></div><div class="a void">${money(c.amount)}</div></div>`;
     }
     const e = row.e;
     const prov = e.verification === "VERIFIED" ? "ok" : e.verification === "DOCUMENT" ? "doc" : "self";
     const provLabel = { ok: "Verified", doc: "Document", self: "Self-reported" }[prov];
     const out = ["purchase", "expense", "payment_out", "drawing"].includes(e.type);
     const label = e.item || e.counterparty || e.type.replace("_", " ");
-    return `<div class="item ${prov}"><div><div class="t">${esc(label)}</div>
-      <div class="d"><span>${esc(e.date)}</span><span>${esc(e.type.replace("_", " "))}, ${esc(e.channel)}</span><span>${provLabel}</span></div></div>
-      <div class="a ${out ? "out" : ""}">${out ? "−" : "+"}${money(e.amount).replace("−", "")}</div></div>`;
+    const scope = e.scope || "business";
+    const scopeUI = scope === "review" ? scopeButtons(e.id, "review", e.counterparty)
+      : `<button class="scope-chip ${scope}" data-act="scope" data-id="${e.id}" data-scope="${scope === "business" ? "personal" : "business"}" data-who="" title="Tap to change">${esc(t(scope))}</button>`;
+    return `<div class="item ${scope === "business" ? prov : scope}"><div><div class="t">${esc(label)}</div>
+      <div class="d"><span>${esc(e.date)}</span><span>${esc(e.type.replace("_", " "))}, ${esc(RAILS[e.channel] || e.channel)}</span><span>${provLabel}</span></div>
+      ${scope === "review" ? scopeUI : ""}</div>
+      <div class="acts"><div class="a ${out ? "out" : ""}">${out ? "−" : "+"}${money(e.amount).replace("−", "")}</div>${scope !== "review" ? scopeUI : ""}</div></div>`;
   }).join("");
 }
 function countUp(el, to) {
@@ -404,6 +524,25 @@ function countUp(el, to) {
   const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = money(to * e); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
+async function importStatement(file, name) {
+  const fd = new FormData(); fd.append("file", file, name); fd.append("rail", $("#st-rail").value); fd.append("lang", LANG);
+  $("#st-out").innerHTML = `<div class="typing"><span class="dots"><i></i><i></i><i></i></span>Reading the statement</div>`;
+  try {
+    const r = await api("/api/statement", { method: "POST", body: fd });
+    if (!r.rows) { $("#st-out").innerHTML = `<div class="result grey">${esc(r.message)}</div>`; return; }
+    $("#st-out").innerHTML = `<div class="st-sum"><div><b>${r.rows}</b><span>rows</span></div><div><b>${r.matched}</b><span>already in</span></div>
+      <div><b>${r.confirmed}</b><span>confirmed</span></div><div><b>${r.new}</b><span>added</span></div></div>
+      <div class="result ${r.never ? "bad" : "ok"}">${esc(r.message)}${r.notes.map((n) => `<small>${esc(n)}</small>`).join("")}</div>`;
+    loadBooks();
+  } catch (e) { $("#st-out").innerHTML = `<div class="result grey">${esc(e.message)}</div>`; }
+}
+$("#st-file").addEventListener("change", () => { const f = $("#st-file").files[0]; if (f) importStatement(f, f.name); $("#st-file").value = ""; });
+$("#st-sample").onclick = async () => {
+  const csv = await (await fetch("/api/samples/statement.csv")).text();
+  $("#st-rail").value = "ecocash";
+  importStatement(new Blob([csv], { type: "text/csv" }), "sample_ecocash_statement.csv");
+};
+
 $$("#period button").forEach((b) => b.onclick = () => { PERIOD = b.dataset.p; $$("#period button").forEach((x) => x.classList.toggle("on", x === b)); loadBooks(); });
 
 /* ---------------------------------------------------------------- Tax */
@@ -446,11 +585,129 @@ $("#pp-share").onclick = async () => {
   $("#pp-lender").value = ""; loadPassport();
 };
 $("#reset").onclick = async () => {
+  if (!ME.demo) return;
   if (!confirm("Reset all demo data?")) return;
   await api("/api/demo/reset", { method: "POST" });
   chat.innerHTML = emptyState();
   loadBooks(); loadPassport();
 };
+
+/* ---------------------------------------------------------------- accounts and settings */
+function openSheet(title, html) {
+  $("#sheet-title").textContent = title; $("#sheet-body").innerHTML = html; $("#sheet").hidden = false;
+  setTimeout(() => $("#sheet-body input, #sheet-body select, #sheet-body button")?.focus(), 50);
+}
+function closeSheet() { $("#sheet").hidden = true; $("#sheet-body").innerHTML = ""; }
+$("#sheet-close").onclick = closeSheet;
+$("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") closeSheet(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#sheet").hidden) closeSheet(); });
+
+async function loadMe() {
+  try { ME = await api("/api/me"); } catch { ME = { demo: true }; }
+  const b = ME.business || {};
+  $("#shop-name").textContent = b.name || "TendekAI";
+  $("#acct-tag").textContent = ME.demo ? "Demo shop · Log in or sign up" : `${ME.user.name} · Settings`;
+  $("#reset").hidden = !ME.demo;
+}
+const BTYPES = ["tuckshop", "market stall", "salon", "hardware", "cross-border", "food", "clothing", "services", "other"];
+const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+
+function showAuth(tab = "signup") {
+  const signup = tab === "signup";
+  openSheet(signup ? "Create your account" : "Log in", `
+    <div class="tabs2"><button data-auth="signup" class="${signup ? "on" : ""}">Create account</button><button data-auth="login" class="${signup ? "" : "on"}">Log in</button></div>
+    <form class="form" id="auth-form" autocomplete="on">
+      ${signup ? `<label>Your name<input name="name" required autocomplete="name" placeholder="e.g. Rudo Marufu"></label>` : ""}
+      <label>Phone number<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="0771 234 567"></label>
+      <label>Password<input name="password" type="password" required minlength="8" autocomplete="${signup ? "new-password" : "current-password"}">
+        <span class="hint">At least 8 characters. Never use your EcoCash PIN.</span></label>
+      ${signup ? `<h3>Your business</h3>
+      <label>Business name<input name="business_name" required placeholder="e.g. Rudo’s Tuckshop"></label>
+      <label>Type of business<select name="btype">${BTYPES.map((x) => `<option value="${x}">${cap(x)}</option>`).join("")}</select></label>
+      <label>Town or market<input name="town" placeholder="e.g. Mbare, Harare"></label>` : ""}
+      <div class="err" id="auth-err"></div>
+      <button class="btn primary" type="submit">${signup ? "Create account" : "Log in"}</button>
+      <p class="hint" style="margin:0">${signup ? "Your books are kept separately for your business. Only the last digits of your accounts are stored." : "Forgot your password? Ask the TendekAI team to reset it."}</p>
+    </form>`);
+  $$("[data-auth]").forEach((b) => b.onclick = () => showAuth(b.dataset.auth));
+  $("#auth-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    try {
+      if (signup) { await postJSON("/api/auth/signup", { ...fd, lang: LANG }); await loadMe(); showSettings(true); }
+      else { await postJSON("/api/auth/login", fd); await loadMe(); closeSheet(); afterSwitch(`Welcome back, ${ME.user.name}.`); }
+    } catch (err) { $("#auth-err").textContent = err.message; }
+  };
+}
+
+function accRow(a = {}) {
+  return `<div class="acc-row"><select name="rail">${Object.entries(RAILS).filter(([k]) => !["cash", "other"].includes(k)).map(([k, v]) => `<option value="${k}" ${a.rail === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+    <input name="label" placeholder="Name, e.g. CBZ" value="${esc(a.label || "")}"><input name="ref" placeholder="Last digits" inputmode="numeric" value="${esc((a.ref || "").replace("…", ""))}">
+    <button type="button" class="icon-btn" data-del aria-label="Remove"><svg class="i"><use href="#i-x"/></svg></button></div>`;
+}
+function showSettings(wizard = false) {
+  if (ME.demo) {
+    openSheet("Demo shop", `<div class="demo-note">You’re in <b>Mai Rudo’s Tuckshop</b>, the public demo. Create your own account to keep your own books, add your EcoCash and bank accounts, and choose how money is sorted.</div>
+      <div class="row wrap"><button class="btn primary" id="go-signup">Create my account</button><button class="btn ghost" id="go-login">Log in</button></div>`);
+    $("#go-signup").onclick = () => showAuth("signup"); $("#go-login").onclick = () => showAuth("login");
+    return;
+  }
+  const b = ME.business, st = b.settings || {};
+  const accts = (st.accounts && st.accounts.length) ? st.accounts : [{ rail: "ecocash", label: "EcoCash wallet", ref: "" }];
+  openSheet(wizard ? "Set up your business" : "Business settings", `
+    ${wizard ? `<div class="demo-note">Welcome, ${esc(ME.user.name)}. Two minutes of setup lets TendekAI check proofs of payment and keep business and personal money apart.</div>` : ""}
+    <form class="form" id="biz-form">
+      <label>Business name<input name="name" required value="${esc(b.name)}"></label>
+      <label>Type of business<select name="btype">${BTYPES.map((x) => `<option value="${x}" ${b.btype === x ? "selected" : ""}>${cap(x)}</option>`).join("")}</select></label>
+      <label>Town or market<input name="town" value="${esc(b.town || "")}"></label>
+      <h3>Where you receive money</h3>
+      <span class="hint">Add every wallet or bank account customers pay into. Only the last digits are kept, so TendekAI can tell if a POP was paid to you.</span>
+      <div id="acc-list">${accts.map(accRow).join("")}</div>
+      <button type="button" class="btn sm" id="acc-add">+ Add an account</button>
+      <h3>Money that comes into these accounts is</h3>
+      <div class="radio-row">
+        <label><input type="radio" name="incoming" value="business" ${st.incoming_default !== "ask" ? "checked" : ""}>All business</label>
+        <label><input type="radio" name="incoming" value="ask" ${st.incoming_default === "ask" ? "checked" : ""}>Mixed: ask me</label>
+      </div>
+      <span class="hint">With “ask me”, TendekAI asks “business or personal?” and remembers each person you choose for.</span>
+      <h3>Preferences</h3>
+      <div class="row" style="margin-top:0">
+        <label style="flex:1">Currency<select name="currency"><option value="USD" ${b.currency === "USD" ? "selected" : ""}>USD</option><option value="ZWG" ${b.currency === "ZWG" ? "selected" : ""}>ZiG</option></select></label>
+        <label style="flex:1">Language<select name="lang"><option value="en">English</option><option value="sn" ${b.lang === "sn" ? "selected" : ""}>Shona</option><option value="nd" ${b.lang === "nd" ? "selected" : ""}>Ndebele</option></select></label>
+      </div>
+      <label>${wizard ? "Your EcoCash balance right now (optional)" : "Reset my EcoCash starting balance (optional)"}<input name="opening" type="number" step="0.01" inputmode="decimal" placeholder="e.g. 54.01">
+        <span class="hint">Dial *151# to see it. TendekAI checks every new alert from this balance.</span></label>
+      <div class="err" id="biz-err"></div>
+      <button class="btn primary" type="submit">${wizard ? "Start my book" : "Save settings"}</button>
+      ${wizard ? "" : `<button class="btn danger" type="button" id="logout">Log out</button>`}
+    </form>`);
+  $("#acc-add").onclick = () => { if ($$("#acc-list .acc-row").length < 8) $("#acc-list").insertAdjacentHTML("beforeend", accRow({ rail: "bank" })); };
+  $("#acc-list").addEventListener("click", (e) => { const d = e.target.closest("[data-del]"); if (d) d.parentElement.remove(); });
+  $("#logout") && ($("#logout").onclick = async () => { await api("/api/auth/logout", { method: "POST" }); await loadMe(); closeSheet(); afterSwitch("Logged out. You’re back in the demo shop."); });
+  $("#biz-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target.elements;
+    const accounts = $$("#acc-list .acc-row").map((r) => ({ rail: r.querySelector("[name=rail]").value, label: r.querySelector("[name=label]").value,
+      ref: r.querySelector("[name=ref]").value })).filter((a) => a.ref || a.label);
+    const body = { name: f.name.value, btype: f.btype.value, town: f.town.value, currency: f.currency.value, lang: f.lang.value,
+      settings: { accounts, incoming_default: f.incoming.value } };
+    if (f.opening.value !== "") body.opening_balance = parseFloat(f.opening.value);
+    try {
+      await api("/api/me/business", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (f.lang.value !== LANG) { LANG = f.lang.value; store.set("lang", LANG); applyLang(); }
+      await loadMe(); closeSheet();
+      afterSwitch(wizard ? `Your book is ready, ${ME.user.name}. Share an EcoCash SMS, check a POP, or import a statement to begin.` : "Settings saved.");
+    } catch (err) { $("#biz-err").textContent = err.message; }
+  };
+}
+function afterSwitch(msg) {
+  chat.innerHTML = emptyState();
+  renderCards([{ type: "info", message: msg }]);
+  if ($("#tab-books").classList.contains("active")) loadBooks();
+  if ($("#tab-passport").classList.contains("active")) loadPassport();
+}
+$("#acct-btn").onclick = () => (ME.demo ? showAuth("signup") : showSettings());
+$("#settings-btn").onclick = () => showSettings();
 
 /* ---------------------------------------------------------------- tabs, language, start-up */
 $$(".tabs button").forEach((b) => b.onclick = () => {
@@ -464,6 +721,7 @@ $$(".langs button").forEach((b) => b.onclick = () => { LANG = b.dataset.lang; st
 (async function start() {
   chat.innerHTML = emptyState();
   applyLang();
+  loadMe();
   try {
     const s = await api("/api/status");
     STATUS = s;

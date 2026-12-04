@@ -68,6 +68,91 @@ T = {
         "sn": "Zvaenderana: ${amt} kubva kuna {who} iri muEcoCash yako. Unogona kupa zvinhu.",
         "nd": "Kuyahambelana: ${amt} kuvela ku {who} isiku-EcoCash yakho. Ungazinikela izimpahla.",
     },
+    "UNCONFIRMED": {
+        "en": "This looks like a real {rail} message, but your balance has changed since the last message TendekAI saw (airtime, cash-outs or personal payments happen). Check that your real balance is {stated} (*151# or the app), then tap “I checked my balance”.",
+        "sn": "Meseji iyi inoita seyechokwadi ye{rail}, asi balance yako yachinja kubva pameseji yekupedzisira yakaonekwa neTendekAI (airtime, kubvisa mari kana kutumira mari yako pachako). Tarisa kuti balance yako chaiyo i{stated} (*151# kana app), wobva wadzvanya “Ndatarisa balance yangu”.",
+        "nd": "Umlayezo lo ufana lowe {rail} weqiniso, kodwa ibhalansi yakho iguqukile kusukela emlayezweni wokucina obonwe yiTendekAI (i-airtime, ukukhupha imali kumbe ukuthumela okwakho). Hlola ukuthi ibhalansi yakho yeqiniso ngu {stated} (*151# kumbe i-app), ubusucindezela “Ngihlolile ibhalansi yami”.",
+    },
+    "FAKE_IMPOSSIBLE": {
+        "en": "It says you received ${amt}, but the new balance it shows is only {stated}. A real balance can't be lower than money you have just received. Don't release goods.",
+        "sn": "Inoti watambira ${amt}, asi balance itsva yainoratidza i{stated} chete. Balance chaiyo haingave pasi pemari yawachangotambira. Usape zvinhu.",
+        "nd": "Uthi wamukele ${amt}, kodwa ibhalansi entsha owutshengisayo ngu {stated} kuphela. Ibhalansi yeqiniso ingeke ibe ngaphansi kwemali osanda kuyamukela. Unganikeli izimpahla.",
+    },
+    "FAKE_REUSED": {
+        "en": "Its approval code {ref} was already used for a different payment. Scammers copy real codes. Don't release goods.",
+        "sn": "Approval code yayo {ref} yakamboshandiswa pakubhadhara kwakasiyana. Vabiri vanokopa macode echokwadi. Usape zvinhu.",
+        "nd": "I-approval code yawo {ref} isisetshenziswe enkokhelweni ehlukileyo. Abaqili bakopa ama-code eqiniso. Unganikeli izimpahla.",
+    },
+    "FAKE_KNOWN": {
+        "en": "Warning: this approval code was already proven fake in another TendekAI book. Don't release goods until the money shows in your own balance.",
+        "sn": "Chenjera: approval code iyi yakaratidzwa kuti ndeyenhema mune rimwe bhuku reTendekAI. Usape zvinhu kusvikira mari yaonekwa mubalance yako.",
+        "nd": "Qaphela: le approval code isitshengisiwe ukuthi ingamanga kwelinye ibhuku leTendekAI. Unganikeli izimpahla imali ize ibonakale ebhalansini yakho.",
+    },
+    "CONFIRMED_BY_CHAIN": {
+        "en": "The earlier ${amt} payment is now confirmed: this new message carries on from its balance.",
+        "sn": "Mari ye${amt} yakatangira yasimbiswa: meseji itsva iyi inotevera kubva pabalance yayo.",
+        "nd": "Inkokhelo yangaphambili ka ${amt} isiqinisekisiwe: lumlayezo omutsha uqhubeka ebhalansini yayo.",
+    },
+    "OTHER_OK": {
+        "en": "The message is in the usual format, its numbers add up and there are no warning signs. But only the receiver can prove the money arrived, by checking their own balance or statement.",
+        "sn": "Meseji yakanyorwa sezvinowanzoitwa, nhamba dzayo dzinoenderana uye hapana chiratidzo chenjodzi. Asi mutambiri chete ndiye anogona kuratidza kuti mari yasvika, nekutarisa balance kana statement yake.",
+        "nd": "Umlayezo ubhalwe ngendlela ejwayelekileyo, izinombolo zawo ziyahambelana njalo akulasibonakaliso sengozi. Kodwa ngumamukeli kuphela ongaqinisekisa ukuthi imali ifikile, ngokuhlola ibhalansi kumbe isitatimende sakhe.",
+    },
+    "OTHER_WARN": {
+        "en": "Be careful: {flags}. Ask the receiver to check their own balance or statement before anything is handed over.",
+        "sn": "Chenjera: {flags}. Kumbira mutambiri atarise balance kana statement yake zvinhu zvisati zvapihwa.",
+        "nd": "Qaphela: {flags}. Cela umamukeli ahlole ibhalansi kumbe isitatimende sakhe kungakanikelwa lutho.",
+    },
+    "OTHER_FAKE": {
+        "en": "This message is fake: {flags}.",
+        "sn": "Meseji iyi ndeyenhema: {flags}.",
+        "nd": "Umlayezo lo ungamanga: {flags}.",
+    },
+    "NEVER_BY_BALANCE": {
+        "en": "The alert for ${amt} never arrived: your real balance is still {prev}. Don't release the goods.",
+        "sn": "Meseji ye${amt} haina kumbouya: balance yako chaiyo ichiri {prev}. Usape zvinhu.",
+        "nd": "Umlayezo ka ${amt} kawuzange ufike: ibhalansi yakho yeqiniso isengu {prev}. Unganikeli izimpahla.",
+    },
+    "CHECK_ONLY": {
+        "en": " Checked only: nothing was added to your books.",
+        "sn": " Zvaongororwa chete: hapana chakaiswa mubhuku rako.",
+        "nd": " Kuhloliwe kuphela: akulalutho olufakwe ebhukwini lakho.",
+    },
+    "POP_PENDING": {
+        "en": "Proof of payment read: ${amt} from {who} by {rail}{ref}. A POP is not money yet. Hand over goods once it shows in your own account; TendekAI will match it automatically when the alert or statement arrives.",
+        "sn": "Uchapupu hwekubhadhara hwaverengwa: ${amt} kubva kuna {who} ne{rail}{ref}. POP haisati iri mari. Ipa zvinhu kana yaonekwa muakaunti yako; TendekAI ichaienzanisa yega kana meseji kana statement yasvika.",
+        "nd": "Ubufakazi benkokhelo bufundiwe: ${amt} kuvela ku {who} nge {rail}{ref}. I-POP kayikabi yimali. Nikela izimpahla nxa isibonakala ku-akhawunti yakho; iTendekAI izayihambelanisa ngokwayo nxa umlayezo kumbe isitatimende sifika.",
+    },
+    "POP_WRONG_ACCOUNT": {
+        "en": "Careful: this POP shows payment to account {acct}, which is not one of your accounts in Settings. The money may not be yours.",
+        "sn": "Chenjera: POP iyi inoratidza kubhadharwa kuakaunti {acct}, isiri imwe yeakaunti dzako muSettings. Mari ingasava yako.",
+        "nd": "Qaphela: le POP itshengisa inkokhelo ku-akhawunti {acct}, engasiyo eyakho ku-Settings. Imali ingabi ngeyakho.",
+    },
+    "POP_REUSED": {
+        "en": "Reused POP: reference {ref} was already used for another payment. Don't release goods.",
+        "sn": "POP yakashandiswa kare: reference {ref} yakamboshandiswa pakubhadhara kumwe. Usape zvinhu.",
+        "nd": "I-POP esetshenzisiwe: i-reference {ref} isisetshenziswe kwenye inkokhelo. Unganikeli izimpahla.",
+    },
+    "POP_MATCHED": {
+        "en": "The ${amt} POP from {who} is now confirmed: the money is in your account.",
+        "sn": "POP ye${amt} kubva kuna {who} yasimbiswa: mari iri muakaunti yako.",
+        "nd": "I-POP ka ${amt} kuvela ku {who} isiqinisekisiwe: imali isiku-akhawunti yakho.",
+    },
+    "POP_ALREADY_IN": {
+        "en": "Good news: ${amt} from {who} is already in your account (verified). You can release the goods.",
+        "sn": "Nhau dzakanaka: ${amt} kubva kuna {who} yatova muakaunti yako (yasimbiswa). Unogona kupa zvinhu.",
+        "nd": "Izindaba ezinhle: ${amt} kuvela ku {who} isivele isiku-akhawunti yakho (iqinisekisiwe). Ungazinikela izimpahla.",
+    },
+    "STATEMENT_DONE": {
+        "en": "Statement imported: {rows} transactions. {matched} were already in your books, {confirmed} waiting payments are now confirmed, {never} proven never arrived and {new} were added.",
+        "sn": "Statement yaiswa: {rows} transactions. {matched} dzaive kare mubhuku, {confirmed} dzaimirirwa dzasimbiswa, {never} dzaratidzwa kuti hadzina kumbouya uye {new} dzawedzerwa.",
+        "nd": "Isitatimende sifakiwe: {rows} transactions. {matched} bezivele zisebhukwini, {confirmed} ebezilindile seziqinisekisiwe, {never} kutshengisiwe ukuthi kazizange zifike, {new} zengeziwe.",
+    },
+    "TO_SORT": {
+        "en": "{n} transactions need sorting: tap Business or Personal so only business money counts.",
+        "sn": "{n} transactions dzinoda kurongwa: dzvanya Business kana Personal kuti mari yebhizinesi chete ndiyo iverengwe.",
+        "nd": "{n} transactions zidinga ukuhlelwa: cindezela Business kumbe Personal ukuze imali yebhizinisi kuphela ibalwe.",
+    },
     "CLAIM_NOT_YET": {
         "en": "Not yet in your wallet. Wait for your own EcoCash alert before releasing the goods.",
         "sn": "Mari iyi haisati yaonekwa muEcoCash yako. Mirira meseji yako yeEcoCash usati wapa zvinhu.",

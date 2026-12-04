@@ -4,7 +4,7 @@ import json
 import secrets
 from datetime import datetime, timedelta
 
-from . import caimex, db, ledger
+from . import caimex, db, ledger, tenant
 from .config import ai_enabled
 from .prompts import P8_PASSPORT
 
@@ -28,12 +28,15 @@ def narrative(f: dict) -> str:
 
 def build() -> dict:
     f = ledger.passport_features()
+    b = tenant.business()
     return {"features": f, "summary": narrative(f), "generated_at": db.now(),
-            "notice": "Shared with the trader's consent. Not a credit score. The lender makes the decision."}
+            "business": {"name": b.get("name"), "type": b.get("btype"), "town": b.get("town")},
+            "notice": "Shared with the trader's consent. Not a credit score. The lender makes the decision. "
+                      "Only business transactions are included; personal ones are left out."}
 
 
 def create_consent(lender: str, days: int) -> dict:
-    token = secrets.token_urlsafe(12)
+    token = tenant.token_prefix() + secrets.token_urlsafe(12)
     now = datetime.now()
     cid = db.run("INSERT INTO consents(token,lender,created_at,expires_at) VALUES(?,?,?,?)",
                  (token, lender.strip()[:60] or "Lender", now.isoformat(timespec="seconds"),

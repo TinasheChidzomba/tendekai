@@ -26,7 +26,7 @@ def run():
             cash = round(rnd.uniform(10, 22), 2)
             ledger.post({"date": d.isoformat(), "created_at": d.isoformat() + "T18:00:00", "type": "payment_in",
                          "amount": eco, "currency": "USD", "channel": "ecocash", "counterparty": "Customers",
-                         "source": "wallet_alert", "verification": "VERIFIED", "note": "sample history"})
+                         "source": "wallet_alert", "verification": "VERIFIED", "note": "sample history", "scope": "business"})
             ledger.post({"date": d.isoformat(), "created_at": d.isoformat() + "T18:05:00", "type": "sale",
                          "amount": cash, "currency": "USD", "channel": "cash", "item": "Cash sales",
                          "source": "voice", "verification": "SELF_REPORTED", "note": "sample history"})
@@ -35,7 +35,7 @@ def run():
             ledger.post({"date": d.isoformat(), "created_at": d.isoformat() + "T08:00:00", "type": "payment_out",
                          "amount": amt, "currency": "USD", "channel": "ecocash", "counterparty": "Mbare Wholesalers",
                          "fee": round(amt * 0.013, 2), "imtt": round(amt * 0.02, 2),
-                         "source": "wallet_alert", "verification": "VERIFIED", "note": "sample history"})
+                         "source": "wallet_alert", "verification": "VERIFIED", "note": "sample history", "scope": "business"})
         if d.day == 1:
             ledger.post({"date": d.isoformat(), "created_at": d.isoformat() + "T09:00:00", "type": "expense",
                          "amount": 80.0, "currency": "USD", "channel": "cash", "item": "Stall rent",

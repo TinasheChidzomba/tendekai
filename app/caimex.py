@@ -185,8 +185,8 @@ def transcribe(wav_bytes: bytes, system: str) -> dict:
     return chat_json("C1 Hear", "P1", "omni", system, content, max_tokens=400)
 
 
-def see(image_bytes: bytes, mime: str, system: str) -> dict:
-    """C2: image -> text."""
+def see(image_bytes: bytes, mime: str, system: str, step: str = "C2 See", prompt_id: str = "P2") -> dict:
+    """C2: image -> structured JSON (P2 general reading, P9 proof of payment)."""
     if not MODELS.get("vision"):
         raise CaimexError("NO_VISION_MODEL")
     b64 = base64.b64encode(image_bytes).decode()
@@ -194,7 +194,7 @@ def see(image_bytes: bytes, mime: str, system: str) -> dict:
         {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
         {"type": "text", "text": "Read this image and return the JSON."},
     ]
-    return chat_json("C2 See", "P2", "vision", system, content, max_tokens=900)
+    return chat_json(step, prompt_id, "vision", system, content, max_tokens=900)
 
 
 def embed(texts: list) -> list:
