@@ -163,6 +163,9 @@ def handle_text(text: str, lang: str, source: str = "typed") -> dict:
     # 2) a long paste -> it's a document: Chengeta checks it first
     if len(text) > 220 or "\n" in text.strip():
         g = chengeta.check(text)
+        if pop.looks_like_pop(text) and g["verdict"] != "BLOCK":
+            # a customer's proof of payment: never booked as money, it waits for the real alert
+            return {"route": "pop", "cards": cards + [pop.check(pop.extract(text=text), lang)]}
         cards.append({"type": "guard", "verdict": g["verdict"], "reason": g["reason_code"], "decided_by": g["decided_by"],
                       "message": g["explanation"][lang], "explanation": g["explanation"], "findings": g["findings"]})
         if g["verdict"] == "SAFE":

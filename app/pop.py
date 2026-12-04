@@ -22,6 +22,14 @@ RE_METHOD = re.compile(r"\b(zipit|rtgs|internal transfer|fca transfer|send money
 RE_PENDING = re.compile(r"\b(pending|processing|in progress|queued|awaiting)\b", re.I)
 
 
+RE_POPWORDS = re.compile(r"transfer successful|payment successful|transaction successful|proof of payment|zipit|rtgs|"
+                         r"beneficiary|send money|status\s*:\s*(?:success|pending|completed)", re.I)
+
+
+def looks_like_pop(text: str) -> bool:
+    return bool(RE_AMT.search(text or "") and RE_POPWORDS.search(text or ""))
+
+
 def _date(s):
     if not s:
         return None
