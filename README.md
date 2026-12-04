@@ -95,16 +95,18 @@ git push -u origin main
 
 ---
 
-## Step F: Put it online so judges can use it on a phone
+## Step F: Put it online (your Hostinger VPS with HestiaCP)
 
-Voice notes need an **https://** link on phones, so put it online:
-1. Go to **render.com** and sign up with your GitHub account.
-2. Click **New → Blueprint**, then pick your `tendekai` repository. Render reads `render.yaml`.
-3. When asked, paste your **CAIMEX_API_KEY**. Click **Apply** or **Deploy**.
-4. After a few minutes you get a link like `https://tendekai.onrender.com`. Open it on your phone and use **Add to Home screen**.
-5. Put the link in Devpost under **"Try it out"**.
+The web address `tendekai.mufudzi.tech` already points at the VPS. To install or update the app:
+1. On GitHub, the repository must be **Public** (Settings → General → Danger Zone → Change visibility).
+2. In hPanel, open **VPS → Browser terminal** (or SSH in as root) and paste:
+```
+curl -fsSL https://raw.githubusercontent.com/TinasheChidzomba/tendekai/main/deploy/setup_vps.sh -o /root/tendekai-setup.sh && bash /root/tendekai-setup.sh
+```
+3. The first time, it asks for your **CAIMEX key** (paste it; nothing shows on screen). It is saved only on the server in `/opt/tendekai/.env`.
+4. When it says **Done**, open **https://tendekai.mufudzi.tech** and put that link in Devpost under "Try it out".
 
-Notes: the free plan sleeps when nobody uses it, so open the link a minute before you demo. The data resets to the sample data when it restarts, which is fine for a demo.
+Run the same command again whenever new code is pushed: it pulls the newest version and restarts the app. Your other HestiaCP sites are not touched. Logs: `journalctl -u tendekai -n 50`.
 
 ---
 
