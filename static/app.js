@@ -612,34 +612,6 @@ async function loadMe() {
 const BTYPES = ["tuckshop", "market stall", "salon", "hardware", "cross-border", "food", "clothing", "services", "other"];
 const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 
-function showAuth(tab = "signup") {
-  const signup = tab === "signup";
-  openSheet(signup ? "Create your account" : "Log in", `
-    <div class="tabs2"><button data-auth="signup" class="${signup ? "on" : ""}">Create account</button><button data-auth="login" class="${signup ? "" : "on"}">Log in</button></div>
-    <form class="form" id="auth-form" autocomplete="on">
-      ${signup ? `<label>Your name<input name="name" required autocomplete="name" placeholder="e.g. Rudo Marufu"></label>` : ""}
-      <label>Phone number<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="0771 234 567"></label>
-      <label>Password<input name="password" type="password" required minlength="8" autocomplete="${signup ? "new-password" : "current-password"}">
-        <span class="hint">At least 8 characters. Never use your EcoCash PIN.</span></label>
-      ${signup ? `<h3>Your business</h3>
-      <label>Business name<input name="business_name" required placeholder="e.g. Rudo’s Tuckshop"></label>
-      <label>Type of business<select name="btype">${BTYPES.map((x) => `<option value="${x}">${cap(x)}</option>`).join("")}</select></label>
-      <label>Town or market<input name="town" placeholder="e.g. Mbare, Harare"></label>` : ""}
-      <div class="err" id="auth-err"></div>
-      <button class="btn primary" type="submit">${signup ? "Create account" : "Log in"}</button>
-      <p class="hint" style="margin:0">${signup ? "Your books are kept separately for your business. Only the last digits of your accounts are stored." : "Forgot your password? Ask the TendekAI team to reset it."}</p>
-    </form>`);
-  $$("[data-auth]").forEach((b) => b.onclick = () => showAuth(b.dataset.auth));
-  $("#auth-form").onsubmit = async (e) => {
-    e.preventDefault();
-    const fd = Object.fromEntries(new FormData(e.target));
-    try {
-      if (signup) { await postJSON("/api/auth/signup", { ...fd, lang: LANG }); await loadMe(); showSettings(true); }
-      else { await postJSON("/api/auth/login", fd); await loadMe(); closeSheet(); afterSwitch(`Welcome back, ${ME.user.name}.`); }
-    } catch (err) { $("#auth-err").textContent = err.message; }
-  };
-}
-
 function accRow(a = {}) {
   return `<div class="acc-row"><select name="rail">${Object.entries(RAILS).filter(([k]) => !["cash", "other"].includes(k)).map(([k, v]) => `<option value="${k}" ${a.rail === k ? "selected" : ""}>${v}</option>`).join("")}</select>
     <input name="label" placeholder="Name, e.g. CBZ" value="${esc(a.label || "")}"><input name="ref" placeholder="Last digits" inputmode="numeric" value="${esc((a.ref || "").replace("…", ""))}">
@@ -648,8 +620,7 @@ function accRow(a = {}) {
 function showSettings(wizard = false) {
   if (ME.demo) {
     openSheet("Demo shop", `<div class="demo-note">You’re in <b>Mai Rudo’s Tuckshop</b>, the public demo. Create your own account to keep your own books, add your EcoCash and bank accounts, and choose how money is sorted.</div>
-      <div class="row wrap"><button class="btn primary" id="go-signup">Create my account</button><button class="btn ghost" id="go-login">Log in</button></div>`);
-    $("#go-signup").onclick = () => showAuth("signup"); $("#go-login").onclick = () => showAuth("login");
+      <div class="row wrap"><a class="btn primary" href="/signup">Create my account</a><a class="btn ghost" href="/login">Log in</a></div>`);
     return;
   }
   const b = ME.business, st = b.settings || {};
@@ -683,7 +654,7 @@ function showSettings(wizard = false) {
     </form>`);
   $("#acc-add").onclick = () => { if ($$("#acc-list .acc-row").length < 8) $("#acc-list").insertAdjacentHTML("beforeend", accRow({ rail: "bank" })); };
   $("#acc-list").addEventListener("click", (e) => { const d = e.target.closest("[data-del]"); if (d) d.parentElement.remove(); });
-  $("#logout") && ($("#logout").onclick = async () => { await api("/api/auth/logout", { method: "POST" }); await loadMe(); closeSheet(); afterSwitch("Logged out. You’re back in the demo shop."); });
+  $("#logout") && ($("#logout").onclick = async () => { await api("/api/auth/logout", { method: "POST" }).catch(() => {}); location.href = "/login?out=1"; });
   $("#biz-form").onsubmit = async (e) => {
     e.preventDefault();
     const f = e.target.elements;
@@ -706,7 +677,7 @@ function afterSwitch(msg) {
   if ($("#tab-books").classList.contains("active")) loadBooks();
   if ($("#tab-passport").classList.contains("active")) loadPassport();
 }
-$("#acct-btn").onclick = () => (ME.demo ? showAuth("signup") : showSettings());
+$("#acct-btn").onclick = () => (ME.demo ? (location.href = "/signup") : showSettings());
 $("#settings-btn").onclick = () => showSettings();
 
 /* ---------------------------------------------------------------- tabs, language, start-up */
@@ -721,7 +692,10 @@ $$(".langs button").forEach((b) => b.onclick = () => { LANG = b.dataset.lang; st
 (async function start() {
   chat.innerHTML = emptyState();
   applyLang();
-  loadMe();
+  const params = new URLSearchParams(location.search);
+  loadMe().then(() => {
+    if (params.get("setup") && !ME.demo) { history.replaceState(null, "", "/app"); showSettings(true); }
+  });
   try {
     const s = await api("/api/status");
     STATUS = s;
@@ -738,8 +712,8 @@ $$(".langs button").forEach((b) => b.onclick = () => { LANG = b.dataset.lang; st
     $("#side-models").innerHTML = s.ai ? rows.join("") : `<dt>Mode</dt><dd>Offline demo with sample answers</dd>`;
   } catch { $("#mode").textContent = "Offline"; $("#side-mode").textContent = "Offline"; }
   loadSamples().catch(() => {});
-  const shared = new URLSearchParams(location.search).get("shared");
-  if (shared) { history.replaceState(null, "", "/"); sendText(shared); }
+  const shared = params.get("shared");
+  if (shared) { history.replaceState(null, "", "/app"); sendText(shared); }
   flushQueue();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 })();

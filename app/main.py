@@ -52,7 +52,18 @@ def _startup():
 # ------------------------------------------------------------------ pages
 @app.get("/")
 def home():
+    return FileResponse(STATIC / "landing.html")
+
+
+@app.get("/app")
+def app_page():
     return FileResponse(STATIC / "index.html")
+
+
+@app.get("/login")
+@app.get("/signup")
+def auth_page():
+    return FileResponse(STATIC / "auth.html")
 
 
 @app.get("/judge")
@@ -79,7 +90,7 @@ def sw():
 def share_target(text: str = "", title: str = "", url: str = ""):
     """Android share sheet -> TendekAI. The shared text is pre-filled in the chat."""
     shared = " ".join(x for x in (title, text, url) if x)
-    return RedirectResponse("/?shared=" + quote(shared))
+    return RedirectResponse("/app?shared=" + quote(shared))
 
 
 # ------------------------------------------------------------------ helpers
