@@ -3,6 +3,8 @@
 Every call is logged as a "trace" so the judge view can show model, prompt,
 time and tokens. Calls time out, retry once, then try the fallback model.
 """
+from contextlib import contextmanager
+from contextvars import ContextVar
 import base64
 import json
 import re
@@ -53,7 +55,22 @@ def trace(step, prompt, tier, model, ms, tokens, ok, detail=""):
            (db.now(), step, prompt, tier, model, int(ms), int(tokens or 0), 1 if ok else 0, str(detail)[:300]))
 
 
+# The judge view's "AI outage drill" turns CAIMEX off for one request to show the app still works.
+_outage = ContextVar("caimex_outage", default=False)
+
+
+@contextmanager
+def simulated_outage():
+    token = _outage.set(True)
+    try:
+        yield
+    finally:
+        _outage.reset(token)
+
+
 def _post(path: str, payload: dict) -> dict:
+    if _outage.get():
+        raise CaimexError("simulated outage (drill): CAIMEX unreachable")
     last = None
     for attempt in range(2):                      # try, then retry once
         try:

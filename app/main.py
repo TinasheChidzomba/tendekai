@@ -561,6 +561,54 @@ def run_eval():
     return evals.run()
 
 
+def _reliability_stats() -> dict:
+    rows = db.q("SELECT model, tier, ok, detail FROM traces WHERE tier != 'code'")
+    fallback = MODEL_FALLBACK or ""
+    return {
+        "ai_calls": len(rows),
+        "ai_failed": sum(1 for r in rows if not r["ok"]),
+        "backup_used": sum(1 for r in rows if r["ok"] and fallback and r["model"] == fallback),
+        "code_decisions": db.one("SELECT COUNT(*) AS n FROM traces WHERE tier = 'code'")["n"],
+        "fallback_model": fallback or None,
+    }
+
+
+@app.get("/api/reliability")
+def reliability():
+    return _reliability_stats()
+
+
+@app.post("/api/reliability/drill")
+def outage_drill():
+    """Switch CAIMEX off for this request and run five everyday checks. Nothing is saved."""
+    import time as _t
+    S = samples()
+    text = lambda g, k: next(i["text"] for i in S[g] if i["key"] == k)
+    cases = [
+        ("Someone else's payment message", lambda: ledger.check_other(text("alerts", "impossible")),
+         lambda r: {"OTHER_FAKE": "Fake: impossible balance", "OTHER_WARN": "Suspicious", "OTHER_OK": "Looks genuine"}.get(r.get("status"), r.get("status"))),
+        ("Scam message: supplier's new number", lambda: chenjera.check(
+            "Hi, this is your supplier. Our EcoCash number has changed. Send this week's payment to 0771 000 111 today."),
+         lambda r: f"{str(r.get('risk', '')).capitalize()} risk"),
+        ("Poisoned supplier invoice", lambda: chengeta.check(text("documents", "poisoned")),
+         lambda r: {"BLOCK": "Blocked", "SAFE": "Safe", "UNCLEAR": "Unclear, not trusted"}.get(r.get("verdict"), r.get("verdict"))),
+        ("Customer's bank POP", lambda: pop.check(pop.extract(text("pops", "zipit")), "en", save=False),
+         lambda r: {"POP_PENDING": "Waiting for the money", "POP_WRONG_ACCOUNT": "Paid to another account", "POP_REUSED": "POP used before"}.get(r.get("status") or r.get("code"), r.get("status") or r.get("code"))),
+        ("Tax question about the landlord", lambda: mutero.answer("My landlord says he must report me to ZIMRA. What does that mean?"),
+         lambda r: ("Answered from " + ", ".join(s.get("id", "") for s in (r.get("sources") or []))) if r.get("answered") else "Said not sure"),
+    ]
+    out = []
+    with caimex.simulated_outage():
+        for name, run, show in cases:
+            t0 = _t.time()
+            try:
+                r = run()
+                out.append({"case": name, "ok": True, "result": str(show(r)), "ms": round((_t.time() - t0) * 1000)})
+            except Exception as e:                      # the drill reports a failure instead of crashing
+                out.append({"case": name, "ok": False, "result": f"{type(e).__name__}: {e}"[:160], "ms": round((_t.time() - t0) * 1000)})
+    return {"cases": out, "passed": sum(c["ok"] for c in out), "total": len(out), "stats": _reliability_stats()}
+
+
 @app.post("/api/demo/reset")
 def demo_reset():
     if not tenant.is_demo():

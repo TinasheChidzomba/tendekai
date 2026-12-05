@@ -80,6 +80,11 @@
     <div id="score"></div>
     <h2 class="sep">Models in use</h2>
     <div id="models" class="kv"></div>
+    <h2 class="sep">Reliability</h2>
+    <p class="lede">Each CAIMEX call times out, retries once, then tries the backup model. If CAIMEX is down, rules and plain code still answer, and unreadable text is marked unclear, never safe.</p>
+    <button id="drill">Run an AI outage drill</button>
+    <div id="drill-out"></div>
+    <div id="rel" class="kv"></div>
   </section>
 </main>
 <script>
@@ -120,7 +125,21 @@ document.getElementById("run").onclick = async () => {
     ${r.cases.filter((c) => !c.pass).map((c) => `<div class="small bad">${esc(c.id)}: expected ${esc(c.expected)}, got ${esc(c.got)}</div>`).join("")}`;
   load();
 };
-status(); load(); setInterval(load, 2000);
+async function rel() {
+  const s = await fetch("/api/reliability").then((x) => x.json());
+  document.getElementById("rel").innerHTML = `<div>CAIMEX calls logged</div><div><b>${s.ai_calls}</b></div>
+    <div>Calls that failed</div><div><b>${s.ai_failed}</b></div>
+    <div>Saved by the backup model</div><div><b>${s.backup_used}</b></div>
+    <div>Decisions made by plain code</div><div><b>${s.code_decisions}</b></div>`;
+}
+document.getElementById("drill").onclick = async () => {
+  const box = document.getElementById("drill-out"); box.innerHTML = `<p class="small">CAIMEX switched off for this test</p>`;
+  const r = await fetch("/api/reliability/drill", { method: "POST" }).then((x) => x.json());
+  box.innerHTML = `<p class="small" style="margin-top:12px"><b>${r.passed} of ${r.total}</b> checks still worked with CAIMEX switched off. Nothing was saved.</p>
+    <div class="kv">${r.cases.map((c) => `<div>${esc(c.case)}</div><div class="${c.ok ? "" : "bad"}"><b>${esc(c.result)}</b></div>`).join("")}</div>`;
+  load(); rel();
+};
+status(); load(); rel(); setInterval(load, 2000);
 </script>
 </body>
 </html>
